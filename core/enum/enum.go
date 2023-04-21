@@ -8,8 +8,10 @@ import (
 	"unsafe"
 )
 
-//IntegerType 整形数据 int8，已经满足很多场景的枚举需求了，其他的数据类型纯属为了兼容
-type IntegerType int8
+
+//IntegerType 整形数据 int，为什么这么大，因为有时候，项目会使用位计算
+//int8很明显不够用，所以使用int, 一般int是32位
+type IntegerType int
 
 func (ip IntegerType) Int8() int8   { return int8(ip) }
 func (ip IntegerType) Int16() int16 { return int16(ip) }
