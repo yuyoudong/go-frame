@@ -1,8 +1,8 @@
 package af_go_frame
 
 import (
-    "github.com/jinguoxing/af-go-frame/core/registry"
-    "github.com/jinguoxing/af-go-frame/core/transport"
+    "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/registry"
+    "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport"
     "log"
     "net/url"
     "os"

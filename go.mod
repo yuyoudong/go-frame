@@ -1,4 +1,4 @@
-module github.com/jinguoxing/af-go-frame
+module devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame
 
 go 1.18
 

@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/jinguoxing/af-go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
 )
 
 type env struct {

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/jinguoxing/af-go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
 )
 
 var _ config.Source = (*file)(nil)

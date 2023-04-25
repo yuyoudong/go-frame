@@ -3,7 +3,7 @@ package env
 import (
 	"context"
 
-	"github.com/jinguoxing/af-go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
 )
 
 type watcher struct {

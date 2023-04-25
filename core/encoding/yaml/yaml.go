@@ -1,7 +1,7 @@
 package yaml
 
 import (
-	"github.com/jinguoxing/af-go-frame/core/encoding"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/encoding"
 	"gopkg.in/yaml.v3"
 )
 

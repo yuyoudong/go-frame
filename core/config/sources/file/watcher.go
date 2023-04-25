@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
 	"github.com/fsnotify/fsnotify"
-	"github.com/jinguoxing/af-go-frame/core/config"
 )
 
 type watcher struct {
