@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 
-	"github.com/jinguoxing/af-go-frame/core/encoding"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/encoding"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )

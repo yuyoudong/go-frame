@@ -2,11 +2,11 @@ package main
 
 import (
 	"context"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources/env"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources/file"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"fmt"
-	"github.com/jinguoxing/af-go-frame/core/config"
-	"github.com/jinguoxing/af-go-frame/core/config/sources/env"
-	"github.com/jinguoxing/af-go-frame/core/config/sources/file"
-	"github.com/jinguoxing/af-go-frame/core/logx/zapx"
 	rotatelogs "github.com/lestrrat-go/file-rotatelogs"
 	"go.uber.org/zap/zapcore"
 	"os"

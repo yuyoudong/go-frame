@@ -1,9 +1,8 @@
 package redis
 
-
 import (
-    "github.com/jinguoxing/af-go-frame/core/syncx"
     "crypto/tls"
+    "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/syncx"
     stdRedis "github.com/go-redis/redis/v8"
     "io"
 )
@@ -14,10 +13,9 @@ const (
     idleConns       = 8
 )
 
-
 var clientManager = syncx.NewResourceManager()
 
-func getClient(r *Redis)(*stdRedis.Client,error){
+func getClient(r *Redis) (*stdRedis.Client, error) {
 
     val, err := clientManager.GetResource(r.Addr, func() (io.Closer, error) {
 
@@ -37,7 +35,7 @@ func getClient(r *Redis)(*stdRedis.Client,error){
             TLSConfig:    tlsConfig,
         })
 
-        return store,nil
+        return store, nil
     })
 
     if err != nil {

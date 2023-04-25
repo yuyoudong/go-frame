@@ -10,7 +10,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"github.com/jinguoxing/af-go-frame/core/encoding/json"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/encoding/json"
 )
 
 var (

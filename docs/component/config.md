@@ -88,10 +88,10 @@ package main
 
 import (
 	"fmt"
-	"github.com/jinguoxing/af-go-frame/core/config"
-	"github.com/jinguoxing/af-go-frame/core/config/env"
-	"github.com/jinguoxing/af-go-frame/core/config/file"
-	"github.com/jinguoxing/af-go-frame/core/logx/zapx"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/env"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/file"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"os"
 	"path"
 	"runtime"
