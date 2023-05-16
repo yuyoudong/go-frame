@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"unsafe"
@@ -192,6 +193,9 @@ func list[T any]() []Object {
 	for _, obj := range maps.stringEnumRecord {
 		results = append(results, obj)
 	}
+	sort.Slice(results, func(i, j int) bool {
+		return results[i].Integer.Uint32() < results[j].Integer.Uint32()
+	})
 	return results
 }
 
