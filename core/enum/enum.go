@@ -5,9 +5,9 @@ import (
 	"log"
 	"reflect"
 	"strconv"
+	"strings"
 	"unsafe"
 )
-
 
 //IntegerType 整形数据 int，为什么这么大，因为有时候，项目会使用位计算
 //int8很明显不够用，所以使用int, 一般int是32位
@@ -55,6 +55,14 @@ type enumInteger interface {
 	~uint | ~uint32 | ~uint16 | ~uint8 | ~int | ~int32 | ~int16 | ~int8
 }
 
+type PropertyKind Object
+
+var (
+	Integer = New[PropertyKind](1, "integer")
+	String  = New[PropertyKind](2, "string")
+	Display = New[PropertyKind](3, "display")
+)
+
 //set record the enum
 func set[T any](e *T) {
 	key := *new(T)
@@ -91,7 +99,7 @@ func ToInteger[T any](s string) IntegerType {
 }
 
 //New generate EnumClass
-func New[T any](i IntegerType, s ...string) *T {
+func New[T any](i IntegerType, s ...string) T {
 	if len(s) <= 0 {
 		log.Panicf("invalid enum object %v, missing string value", reflect.TypeOf(new(T)))
 	}
@@ -104,7 +112,7 @@ func New[T any](i IntegerType, s ...string) *T {
 	}
 	p := (*T)(unsafe.Pointer(&e))
 	set[T](p)
-	return p
+	return *p
 }
 
 //Is  check whether value v is a valid enum value
@@ -173,4 +181,32 @@ func List[T any]() []T {
 		results = append(results, *convert[T](obj))
 	}
 	return results
+}
+
+func list[T any]() []Object {
+	maps, ok := allRecords[*new(T)]
+	if !ok {
+		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
+	}
+	results := make([]Object, 0, len(maps.stringEnumRecord))
+	for _, obj := range maps.stringEnumRecord {
+		results = append(results, obj)
+	}
+	return results
+}
+
+func Strings[T any](p PropertyKind) string {
+	vs := list[T]()
+	values := make([]string, 0)
+	for _, item := range vs {
+		switch p.String {
+		case Integer.String:
+			values = append(values, fmt.Sprintf("%v", item.Integer))
+		case String.String:
+			values = append(values, item.String)
+		case Display.String:
+			values = append(values, item.Display)
+		}
+	}
+	return strings.Join(values, ",")
 }
