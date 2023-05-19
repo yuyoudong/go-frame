@@ -31,13 +31,18 @@ type recordPair struct {
 	stringEnumRecord map[string]Object
 	//intEnumRecord  int to string reflection
 	intEnumRecord map[IntegerType]Object
+	//values
+	values []string
 }
 
-//recordPairs stringEnumRecord and intEnumRecord pair, key is a empty  struct
+//recordPairs stringEnumRecord and intEnumRecord pair, key is struct name
 type recordPairs map[any]recordPair
 
 //allRecords  record all the EnumRecord  pair
 var allRecords recordPairs = make(map[any]recordPair)
+
+//typeRecords 通过字符串记录下实际的枚举类型
+var typeRecords = make(map[string]any)
 
 //Object one enum object
 type Object struct {
@@ -64,6 +69,11 @@ var (
 	Display = New[PropertyKind](3, "display")
 )
 
+func typeName[T any]() string {
+	k := fmt.Sprintf("%T", new(T))
+	return k[strings.LastIndexAny(k, ".")+1:]
+}
+
 //set record the enum
 func set[T any](e *T) {
 	key := *new(T)
@@ -72,12 +82,16 @@ func set[T any](e *T) {
 		maps = recordPair{
 			stringEnumRecord: make(map[string]Object),
 			intEnumRecord:    make(map[IntegerType]Object),
+			values:           make([]string, 0),
 		}
-		allRecords[key] = maps
+		typeRecords[typeName[T]()] = key
 	}
 	a := (*Object)(unsafe.Pointer(e))
 	maps.stringEnumRecord[a.String] = *a
 	maps.intEnumRecord[*a.Integer] = *a
+	//record the value
+	maps.values = append(maps.values, a.String)
+	allRecords[key] = maps
 }
 
 //ToString  find the string value of 'i'
@@ -118,8 +132,7 @@ func New[T any](i IntegerType, s ...string) T {
 
 //Is  check whether value v is a valid enum value
 func Is[T any, P enumProperty](v P) bool {
-	eObj := new(T)
-	maps, ok := allRecords[*eObj]
+	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
 	}
@@ -213,4 +226,14 @@ func Strings[T any](p PropertyKind) string {
 		}
 	}
 	return strings.Join(values, ",")
+}
+
+//Values 枚举对象的  String  slice，方便参数检查
+func Values(name string) []string {
+	key := typeRecords[name]
+	maps, ok := allRecords[key]
+	if !ok {
+		log.Panicf("invalid enum struct %v", name)
+	}
+	return maps.values
 }
