@@ -197,7 +197,7 @@ func List[T any]() []T {
 	return results
 }
 
-func list[T any]() []Object {
+func Objects[T any]() []Object {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
@@ -213,7 +213,7 @@ func list[T any]() []Object {
 }
 
 func Strings[T any](p PropertyKind) string {
-	vs := list[T]()
+	vs := Objects[T]()
 	values := make([]string, 0)
 	for _, item := range vs {
 		switch p.String {
