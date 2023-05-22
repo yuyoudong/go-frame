@@ -69,7 +69,7 @@ var (
 	Display = New[PropertyKind](3, "display")
 )
 
-func typeName[T any]() string {
+func ObjectName[T any]() string {
 	k := fmt.Sprintf("%T", new(T))
 	return k[strings.LastIndexAny(k, ".")+1:]
 }
@@ -84,7 +84,7 @@ func set[T any](e *T) {
 			intEnumRecord:    make(map[IntegerType]Object),
 			values:           make([]string, 0),
 		}
-		typeRecords[typeName[T]()] = key
+		typeRecords[ObjectName[T]()] = key
 	}
 	a := (*Object)(unsafe.Pointer(e))
 	maps.stringEnumRecord[a.String] = *a
