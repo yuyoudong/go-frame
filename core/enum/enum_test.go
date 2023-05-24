@@ -48,4 +48,5 @@ func TestDisplay(t *testing.T) {
 	assert.Equal(t, len(List[FlowchartClassEnum]()), 2)
 	assert.Equal(t, Strings[FlowchartClassEnum](String), "normal,missingRole")
 	assert.Equal(t, strings.Join(Values("FlowchartClassEnum"), ","), "normal,missingRole")
+	assert.True(t, len(Objs("FlowchartClassEnum")) > 0)
 }

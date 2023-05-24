@@ -237,3 +237,18 @@ func Values(name string) []string {
 	}
 	return maps.values
 }
+
+//Objs 枚举对象的  String  slice，方便参数检查
+func Objs(name string) []Object {
+	objs := make([]Object, 0)
+
+	key := typeRecords[name]
+	maps, ok := allRecords[key]
+	if !ok {
+		return objs
+	}
+	for _, obj := range maps.stringEnumRecord {
+		objs = append(objs, obj)
+	}
+	return objs
+}
