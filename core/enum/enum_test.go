@@ -23,6 +23,9 @@ var (
 func TestToInteger(t *testing.T) {
 	i := ToInteger[FlowchartClassEnum]("normal").Int()
 	assert.Equal(t, i, 1)
+
+	a2 := ToInteger[FlowchartClassEnum]("xxx", 23).Int()
+	assert.Equal(t, a2, 23)
 }
 
 func TestToString(t *testing.T) {
@@ -32,6 +35,10 @@ func TestToString(t *testing.T) {
 	a := int8(2)
 	s2 := ToString[FlowchartClassEnum](a)
 	assert.Equal(t, s2, "missingRole")
+
+	a3 := int8(20)
+	s3 := ToString[FlowchartClassEnum](a3, "xxx")
+	assert.Equal(t, s3, "xxx")
 }
 
 func TestIs(t *testing.T) {

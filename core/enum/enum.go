@@ -94,23 +94,37 @@ func set[T any](e *T) {
 	allRecords[key] = maps
 }
 
-//ToString  find the string value of 'i'
-func ToString[T any, V enumInteger](i V) string {
+//ToString  find the string value of 'i', panic if not the valid enum type or not a valid value, return the defaultValue[0] if not find
+func ToString[T any, V enumInteger](i V, defaultValue ...string) string {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
 	}
 	iv := IntegerType(i)
-	return maps.intEnumRecord[iv].String
+	obj, ok := maps.intEnumRecord[iv]
+	if !ok {
+		if len(defaultValue) > 0 {
+			return defaultValue[0]
+		}
+		return ""
+	}
+	return obj.String
 }
 
-//ToInteger find the uint8 value of 's'
-func ToInteger[T any](s string) IntegerType {
+//ToInteger find the uint8 value of 's' panic if not the valid enum type, return the defaultValue[0] if not find
+func ToInteger[T any](s string, defaultValue ...IntegerType) IntegerType {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
 	}
-	return *(maps.stringEnumRecord[s].Integer)
+	obj, ok := maps.stringEnumRecord[s]
+	if !ok {
+		if len(defaultValue) > 0 {
+			return defaultValue[0]
+		}
+		return 0
+	}
+	return *(obj.Integer)
 }
 
 //New generate EnumClass
