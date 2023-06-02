@@ -20,6 +20,18 @@ var (
 	SystemRoleClassEnumConfigStatusMissingRole = New[SystemRoleClassEnum](2, "missingRoles")
 )
 
+//DataKind  基础信息分类
+type DataKind Object
+
+var (
+	DataKindTypeHuman  = New[DataKind](1<<0, "human", "人")
+	DataKindTypeLand   = New[DataKind](1<<1, "land", "地")
+	DataKindTypeEvent  = New[DataKind](1<<2, "event", "事")
+	DataKindTypeObject = New[DataKind](1<<3, "object", "物")
+	DataKindTypeOrg    = New[DataKind](1<<4, "org", "组织")
+	DataKindTypeOther  = New[DataKind](1<<5, "other", "其他")
+)
+
 func TestToInteger(t *testing.T) {
 	i := ToInteger[FlowchartClassEnum]("normal").Int()
 	assert.Equal(t, i, 1)
@@ -56,4 +68,19 @@ func TestDisplay(t *testing.T) {
 	assert.Equal(t, Strings[FlowchartClassEnum](String), "normal,missingRole")
 	assert.Equal(t, strings.Join(Values("FlowchartClassEnum"), ","), "normal,missingRole")
 	assert.True(t, len(Objs("FlowchartClassEnum")) > 0)
+}
+
+func TestBits(t *testing.T) {
+	s1 := BitsMerge[DataKind]([]string{"human", "land"})
+	assert.Equal(t, uint32(3), s1)
+
+	s2 := BitsSplit[DataKind](3)
+	assert.Equal(t, 2, len(s2))
+	assert.Equal(t, "human", s2[0])
+	assert.Equal(t, "land", s2[1])
+
+	s3 := BitsTransfer[DataKind]([]string{"human", "land"})
+	assert.Equal(t, 2, len(s3))
+	assert.Equal(t, uint32(1), s3[0])
+	assert.Equal(t, uint32(2), s3[1])
 }
