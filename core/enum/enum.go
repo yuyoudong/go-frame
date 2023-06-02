@@ -31,6 +31,8 @@ type recordPair struct {
 	stringEnumRecord map[string]Object
 	//intEnumRecord  int to string reflection
 	intEnumRecord map[IntegerType]Object
+	//displayEnumRecord  display to int
+	displayEnumRecord map[string]Object
 	//values
 	values []string
 }
@@ -80,15 +82,19 @@ func set[T any](e *T) {
 	maps, ok := allRecords[key]
 	if !ok {
 		maps = recordPair{
-			stringEnumRecord: make(map[string]Object),
-			intEnumRecord:    make(map[IntegerType]Object),
-			values:           make([]string, 0),
+			stringEnumRecord:  make(map[string]Object),
+			intEnumRecord:     make(map[IntegerType]Object),
+			displayEnumRecord: make(map[string]Object),
+			values:            make([]string, 0),
 		}
 		typeRecords[ObjectName[T]()] = key
 	}
 	a := (*Object)(unsafe.Pointer(e))
 	maps.stringEnumRecord[a.String] = *a
 	maps.intEnumRecord[*a.Integer] = *a
+	if a.Display != "" {
+		maps.displayEnumRecord[a.Display] = *a
+	}
 	//record the value
 	maps.values = append(maps.values, a.String)
 	allRecords[key] = maps
@@ -117,14 +123,18 @@ func ToInteger[T any](s string, defaultValue ...IntegerType) IntegerType {
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
 	}
-	obj, ok := maps.stringEnumRecord[s]
-	if !ok {
-		if len(defaultValue) > 0 {
-			return defaultValue[0]
+	obj1, ok1 := maps.stringEnumRecord[s]
+	if !ok1 {
+		obj2, ok2 := maps.displayEnumRecord[s]
+		if !ok2 {
+			if len(defaultValue) > 0 {
+				return defaultValue[0]
+			}
+			return 0
 		}
-		return 0
+		return *(obj2.Integer)
 	}
-	return *(obj.Integer)
+	return *(obj1.Integer)
 }
 
 //New generate EnumClass
