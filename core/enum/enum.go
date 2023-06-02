@@ -266,3 +266,33 @@ func Objs(name string) []Object {
 	}
 	return objs
 }
+
+func BitsMerge[T any](ss []string) uint32 {
+	if len(ss) <= 0 {
+		return 0
+	}
+	var res uint32 = 0
+	for _, s := range ss {
+		res += ToInteger[T](s).Uint32()
+	}
+	return res
+}
+
+func BitsTransfer[T any](vs []string) []uint32 {
+	res := make([]uint32, 0)
+	for _, s := range vs {
+		res = append(res, ToInteger[T](s).Uint32())
+	}
+	return res
+}
+
+func BitsSplit[T any](d uint32) []string {
+	dataKinds := make([]string, 0)
+	for i := 0; i <= 31; i++ {
+		dk := uint32(1) << i
+		if Is[T](dk) && dk&d > 0 {
+			dataKinds = append(dataKinds, ToString[T](dk))
+		}
+	}
+	return dataKinds
+}
