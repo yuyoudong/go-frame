@@ -84,3 +84,8 @@ func TestBits(t *testing.T) {
 	assert.Equal(t, uint32(1), s3[0])
 	assert.Equal(t, uint32(2), s3[1])
 }
+
+func TestQuery(t *testing.T) {
+	assert.NotNil(t, Query("FlowchartClassEnum", "正常"))
+	assert.NotNil(t, Query("FlowchartClassEnum", "normal"))
+}

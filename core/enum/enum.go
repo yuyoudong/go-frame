@@ -262,6 +262,26 @@ func Values(name string) []string {
 	return maps.values
 }
 
+func Query(name, key string) *Object {
+	typeKey, has := typeRecords[name]
+	if !has {
+		return nil
+	}
+	maps, ok := allRecords[typeKey]
+	if !ok {
+		log.Panicf("invalid enum name %v", name)
+	}
+	obj1, ok1 := maps.stringEnumRecord[key]
+	if !ok1 {
+		obj2, ok2 := maps.displayEnumRecord[key]
+		if !ok2 {
+			return nil
+		}
+		return &obj2
+	}
+	return &obj1
+}
+
 //Objs 枚举对象的  String  slice，方便参数检查
 func Objs(name string) []Object {
 	objs := make([]Object, 0)
