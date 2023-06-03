@@ -123,18 +123,21 @@ func ToInteger[T any](s string, defaultValue ...IntegerType) IntegerType {
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
 	}
-	obj1, ok1 := maps.stringEnumRecord[s]
-	if !ok1 {
-		obj2, ok2 := maps.displayEnumRecord[s]
-		if !ok2 {
-			if len(defaultValue) > 0 {
-				return defaultValue[0]
-			}
-			return 0
-		}
-		return *(obj2.Integer)
+	var obj Object
+	//string
+	obj, ok = maps.stringEnumRecord[s]
+	if ok {
+		return *(obj.Integer)
 	}
-	return *(obj1.Integer)
+	//display
+	obj, ok = maps.displayEnumRecord[s]
+	if ok {
+		return *(obj.Integer)
+	}
+	if len(defaultValue) > 0 {
+		return defaultValue[0]
+	}
+	return 0
 }
 
 //New generate EnumClass
@@ -262,7 +265,7 @@ func Values(name string) []string {
 	return maps.values
 }
 
-func Query(name, key string) *Object {
+func Query[P enumProperty](name string, key P) *Object {
 	typeKey, has := typeRecords[name]
 	if !has {
 		return nil
@@ -271,15 +274,25 @@ func Query(name, key string) *Object {
 	if !ok {
 		log.Panicf("invalid enum name %v", name)
 	}
-	obj1, ok1 := maps.stringEnumRecord[key]
-	if !ok1 {
-		obj2, ok2 := maps.displayEnumRecord[key]
-		if !ok2 {
-			return nil
-		}
-		return &obj2
+	var obj Object
+	keyStr := fmt.Sprintf("%v", key)
+	//string
+	obj, ok = maps.stringEnumRecord[keyStr]
+	if ok {
+		return &obj
 	}
-	return &obj1
+	//display
+	obj, ok = maps.displayEnumRecord[keyStr]
+	if ok {
+		return &obj
+	}
+	//integer
+	pv, _ := strconv.Atoi(fmt.Sprintf("%v", keyStr))
+	obj, ok = maps.intEnumRecord[IntegerType(pv)]
+	if ok {
+		return &obj
+	}
+	return nil
 }
 
 //Objs 枚举对象的  String  slice，方便参数检查
