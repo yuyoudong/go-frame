@@ -7,6 +7,8 @@ import (
 	"net/http"
 )
 
+const StatusCode = "StatusCode"
+
 type HttpError struct {
 	Code        string      `json:"code"`
 	Description string      `json:"description"`
@@ -37,6 +39,11 @@ func ResList(c *gin.Context, list interface{}, totalCount int) {
 
 // failed Json Response
 func ResErrJson(c *gin.Context, err error) {
+	if value, exists := c.Get(StatusCode); exists {
+		if code, ok := value.(int); ok && code >= 100 && code < 600 {
+			c.Writer.WriteHeader(code)
+		}
+	}
 
 	var (
 		code = agerrors.Code(err)
@@ -65,4 +72,18 @@ func ResErrJson(c *gin.Context, err error) {
 		Cause:       code.GetCause(),
 		Detail:      code.GetErrorDetails(),
     })
+}
+
+func AbortResponse(c *gin.Context, err error) {
+	var code = agerrors.Code(err)
+	if err == nil {
+		code = agcodes.CodeNotAuthorized
+	}
+	c.AbortWithStatusJSON(c.Writer.Status(), ginx.HttpError{
+		Code:        code.GetErrorCode(),
+		Description: code.GetDescription(),
+		Solution:    code.GetSolution(),
+		Cause:       code.GetCause(),
+		Detail:      code.GetErrorDetails(),
+	})
 }
