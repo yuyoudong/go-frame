@@ -79,7 +79,7 @@ func AbortResponse(c *gin.Context, err error) {
 	if err == nil {
 		code = agcodes.CodeNotAuthorized
 	}
-	c.AbortWithStatusJSON(c.Writer.Status(), ginx.HttpError{
+	c.AbortWithStatusJSON(c.Writer.Status(), HttpError{
 		Code:        code.GetErrorCode(),
 		Description: code.GetDescription(),
 		Solution:    code.GetSolution(),
