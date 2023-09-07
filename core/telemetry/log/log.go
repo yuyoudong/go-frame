@@ -46,6 +46,7 @@ type log interface {
 	Warnw(msg string, keysAndValues ...interface{})
 	Errorw(msg string, keysAndValues ...interface{})
 	Fatalw(msg string, keysAndValues ...interface{})
+	NewZapWriter(name string) *zapx.ZapWriter
 }
 
 type spanLogger struct {
@@ -73,6 +74,7 @@ func InitLogger(cs zapx.LogConfigs, tc *common.TelemetryConf) {
 			//logObj.logger = zapx.GetLogger(cs.Logs[0].Name)
 		})
 	}
+
 }
 
 func initARLog(config *common.TelemetryConf) spanLog.Logger {
@@ -122,11 +124,16 @@ func getLogLevel(level string) int {
 	}
 }
 
+func (s *spanLogger) NewZapWriter(name string) *zapx.ZapWriter {
+	return zapx.NewZapWriter(name)
+}
+
 func (s *spanLogger) Info(msg string, fields ...zapx.Field) {
 	if s.ctx != nil {
 		logObj.ar_logger.Info(msg, field.WithContext(s.ctx))
 	}
 	zapx.Info(msg, fields...)
+
 }
 
 func (s *spanLogger) Infof(format string, v ...interface{}) {
