@@ -46,7 +46,6 @@ type log interface {
 	Warnw(msg string, keysAndValues ...interface{})
 	Errorw(msg string, keysAndValues ...interface{})
 	Fatalw(msg string, keysAndValues ...interface{})
-	NewZapWriter(name string) *zapx.ZapWriter
 }
 
 type spanLogger struct {
@@ -68,12 +67,11 @@ func InitLogger(cs zapx.LogConfigs, tc *common.TelemetryConf) {
 			logObj.ar_logger = initARLog(tc)
 		})
 	}
-	if logObj.logger == nil {
-		logObj.zapxOnce.Do(func() {
-			zapx.Loads(cs)
-			//logObj.logger = zapx.GetLogger(cs.Logs[0].Name)
-		})
-	}
+
+	logObj.zapxOnce.Do(func() {
+		zapx.Loads(cs)
+		//zapx = zapx.GetLogger(cs.Logs[0].Name)
+	})
 
 }
 
@@ -122,10 +120,6 @@ func getLogLevel(level string) int {
 	default:
 		return spanLog.ErrorLevel
 	}
-}
-
-func (s *spanLogger) NewZapWriter(name string) *zapx.ZapWriter {
-	return zapx.NewZapWriter(name)
 }
 
 func (s *spanLogger) Info(msg string, fields ...zapx.Field) {
@@ -267,79 +261,80 @@ func (s *spanLogger) Flush() {
 	if logObj.ar_logger != nil {
 		logObj.ar_logger.Close()
 	}
-	if logObj.logger != nil {
-		logObj.logger.Flush()
-	}
+	zapx.Flush()
+
 }
 
 func Info(msg string, fields ...zapx.Field) {
-	logObj.logger.Info(msg, fields...)
+	zapx.Info(msg, fields...)
 }
 
 func Infof(format string, v ...interface{}) {
-	logObj.logger.Infof(format, v...)
+	zapx.Infof(format, v...)
 }
 
 func Infow(msg string, keysAndValues ...interface{}) {
-	logObj.logger.Infow(msg, keysAndValues...)
+	zapx.Infow(msg, keysAndValues...)
 }
 
 func Debug(msg string, fields ...zapx.Field) {
-	logObj.logger.Debug(msg, fields...)
+	zapx.Debug(msg, fields...)
 }
 
 func Debugf(format string, v ...interface{}) {
-	logObj.logger.Debugf(format, v...)
+	zapx.Debugf(format, v...)
 }
 
 func Debugw(msg string, keysAndValues ...interface{}) {
-	logObj.logger.Debugw(msg, keysAndValues)
+	zapx.Debugw(msg, keysAndValues)
 }
 func Warn(msg string, fields ...zapx.Field) {
-	logObj.logger.Warn(msg, fields...)
+	zapx.Warn(msg, fields...)
 }
 
 func Warnf(format string, v ...interface{}) {
-	logObj.logger.Warnf(format, v...)
+	zapx.Warnf(format, v...)
 }
 
 func Warnw(msg string, keysAndValues ...interface{}) {
-	logObj.logger.Warnw(msg, keysAndValues...)
+	zapx.Warnw(msg, keysAndValues...)
 }
 
 func Error(msg string, fields ...zapx.Field) {
-	logObj.logger.Error(msg, fields...)
+	zapx.Error(msg, fields...)
 }
 
 func Errorf(format string, v ...interface{}) {
-	logObj.logger.Errorf(format, v...)
+	zapx.Errorf(format, v...)
 }
 
 func Errorw(msg string, keysAndValues ...interface{}) {
-	logObj.logger.Errorw(msg, keysAndValues...)
+	zapx.Errorw(msg, keysAndValues...)
 }
 
 func Panic(msg string, fields ...zapx.Field) {
-	logObj.logger.Panic(msg, fields...)
+	zapx.Panic(msg, fields...)
 }
 func Panicf(format string, v ...interface{}) {
-	logObj.logger.Panicf(format, v...)
+	zapx.Panicf(format, v...)
 }
 func Panicw(msg string, keysAndValues ...interface{}) {
-	logObj.logger.Panicw(msg, keysAndValues...)
+	zapx.Panicw(msg, keysAndValues...)
 }
 func Fatal(msg string, fields ...zapx.Field) {
-	logObj.logger.Fatal(msg, fields...)
+	zapx.Fatal(msg, fields...)
 }
 func Fatalf(format string, v ...interface{}) {
-	logObj.logger.Fatalf(format, v...)
+	zapx.Fatalf(format, v...)
 }
 func Fatalw(msg string, keysAndValues ...interface{}) {
-	logObj.logger.Fatalw(msg, keysAndValues...)
+	zapx.Fatalw(msg, keysAndValues...)
+}
+
+func NewZapWriter(name string) *zapx.ZapWriter {
+	return zapx.NewZapWriter(name)
 }
 
 func Flush() {
-	if logObj.logger != nil {
-		logObj.logger.Flush()
-	}
+	zapx.Flush()
 }
