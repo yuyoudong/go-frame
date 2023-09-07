@@ -123,136 +123,82 @@ func getLogLevel(level string) int {
 }
 
 func (s *spanLogger) Info(msg string, fields ...zapx.Field) {
-	if s.ctx != nil {
-		logObj.ar_logger.Info(msg, field.WithContext(s.ctx))
-	}
-	zapx.Info(msg, fields...)
-
+	doInfo(s.ctx, msg, fields...)
 }
 
 func (s *spanLogger) Infof(format string, v ...interface{}) {
-	if s.ctx != nil {
-		logObj.ar_logger.Info(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
-	}
-	zapx.Infof(format, v...)
+	doInfof(s.ctx, format, v...)
 }
 
 func (s *spanLogger) Infow(msg string, keysAndValues ...interface{}) {
-	if s.ctx != nil {
-		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Info(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
-	}
-	zapx.Infow(msg, keysAndValues...)
+	doInfow(s.ctx, msg, keysAndValues...)
 }
 
 func (s *spanLogger) Debug(msg string, fields ...zapx.Field) {
-	if s.ctx != nil {
-		logObj.ar_logger.Debug(msg, field.WithContext(s.ctx))
-	}
-	zapx.Debug(msg, fields...)
+	doDebug(s.ctx, msg, fields...)
 }
 
 func (s *spanLogger) Debugf(format string, v ...interface{}) {
-	if s.ctx != nil {
-		logObj.ar_logger.Debug(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
-	}
-	zapx.Debugf(format, v...)
+	doDebugf(s.ctx, format, v...)
 }
 
 func (s *spanLogger) Debugw(msg string, keysAndValues ...interface{}) {
-	if s.ctx != nil {
-		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Debug(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
-	}
-	zapx.Debugw(msg, keysAndValues)
+	doDebugw(s.ctx, msg, keysAndValues)
 }
+
 func (s *spanLogger) Warn(msg string, fields ...zapx.Field) {
-	if s.ctx != nil {
-		logObj.ar_logger.Warn(msg, field.WithContext(s.ctx))
-	}
-	zapx.Warn(msg, fields...)
+	doWarn(s.ctx, msg, fields...)
 }
 
 func (s *spanLogger) Warnf(format string, v ...interface{}) {
-	if s.ctx != nil {
-		logObj.ar_logger.Warn(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
-	}
-	zapx.Warnf(format, v...)
+	doWarnf(s.ctx, format, v...)
 }
 
 func (s *spanLogger) Warnw(msg string, keysAndValues ...interface{}) {
-	if s.ctx != nil {
-		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Warn(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
-	}
-	zapx.Warnw(msg, keysAndValues...)
+	doWarnw(s.ctx, msg, keysAndValues...)
 }
 
 func (s *spanLogger) Error(msg string, fields ...zapx.Field) {
-	if s.ctx != nil {
-		logObj.ar_logger.Error(msg, field.WithContext(s.ctx))
-	}
-	zapx.Error(msg, fields...)
+	doError(s.ctx, msg, fields...)
 }
 
 func (s *spanLogger) Errorf(format string, v ...interface{}) {
-	if s.ctx != nil {
-		logObj.ar_logger.Error(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
-	}
-	zapx.Errorf(format, v...)
+	doErrorf(s.ctx, format, v...)
 }
 
 func (s *spanLogger) Errorw(msg string, keysAndValues ...interface{}) {
-	if s.ctx != nil {
-		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Error(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
-	}
-	zapx.Errorw(msg, keysAndValues...)
+	doErrorw(s.ctx, msg, keysAndValues...)
 }
 
 func (s *spanLogger) Panic(msg string, fields ...zapx.Field) {
-	if s.ctx != nil {
-		logObj.ar_logger.Error(msg, field.WithContext(s.ctx))
-	}
-	zapx.Panic(msg, fields...)
+	doPanic(s.ctx, msg, fields...)
 }
+
 func (s *spanLogger) Panicf(format string, v ...interface{}) {
-	if s.ctx != nil {
-		logObj.ar_logger.Error(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
-	}
-	zapx.Panicf(format, v...)
+	doPanicf(s.ctx, format, v...)
 }
+
 func (s *spanLogger) Panicw(msg string, keysAndValues ...interface{}) {
-	if s.ctx != nil {
-		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Error(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
-	}
-	zapx.Panicw(msg, keysAndValues...)
+	doPanicw(s.ctx, msg, keysAndValues...)
 }
+
 func (s *spanLogger) Fatal(msg string, fields ...zapx.Field) {
-	if s.ctx != nil {
-		logObj.ar_logger.Fatal(msg, field.WithContext(s.ctx))
-	}
-	zapx.Fatal(msg, fields...)
+	doFatal(s.ctx, msg, fields...)
 }
+
 func (s *spanLogger) Fatalf(format string, v ...interface{}) {
-	if s.ctx != nil {
-		logObj.ar_logger.Fatal(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
-	}
-	zapx.Fatalf(format, v...)
+	doFatalf(s.ctx, format, v...)
 }
 
 func (s *spanLogger) Fatalw(msg string, keysAndValues ...interface{}) {
-	if s.ctx != nil {
-		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Fatal(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
-	}
-	zapx.Fatalw(msg, keysAndValues...)
+	doFatalw(s.ctx, msg, keysAndValues...)
 }
 
 func (s *spanLogger) Trace(msg string, fields ...zapx.Field) {
 	if s.ctx != nil {
 		logObj.ar_logger.Trace(msg, field.WithContext(s.ctx))
+	} else {
+		logObj.ar_logger.Trace(msg)
 	}
 	zapx.Info(msg, fields...)
 }
@@ -266,69 +212,69 @@ func (s *spanLogger) Flush() {
 }
 
 func Info(msg string, fields ...zapx.Field) {
-	zapx.Info(msg, fields...)
+	doInfo(nil, msg, fields...)
 }
 
 func Infof(format string, v ...interface{}) {
-	zapx.Infof(format, v...)
+	doInfof(nil, format, v...)
 }
 
 func Infow(msg string, keysAndValues ...interface{}) {
-	zapx.Infow(msg, keysAndValues...)
+	doInfow(nil, msg, keysAndValues...)
 }
 
 func Debug(msg string, fields ...zapx.Field) {
-	zapx.Debug(msg, fields...)
+	doDebug(nil, msg, fields...)
 }
 
 func Debugf(format string, v ...interface{}) {
-	zapx.Debugf(format, v...)
+	doDebugf(nil, format, v...)
 }
 
 func Debugw(msg string, keysAndValues ...interface{}) {
-	zapx.Debugw(msg, keysAndValues)
+	doDebugw(nil, msg, keysAndValues)
 }
 func Warn(msg string, fields ...zapx.Field) {
-	zapx.Warn(msg, fields...)
+	doWarn(nil, msg, fields...)
 }
 
 func Warnf(format string, v ...interface{}) {
-	zapx.Warnf(format, v...)
+	doWarnf(nil, format, v...)
 }
 
 func Warnw(msg string, keysAndValues ...interface{}) {
-	zapx.Warnw(msg, keysAndValues...)
+	doWarnw(nil, msg, keysAndValues...)
 }
 
 func Error(msg string, fields ...zapx.Field) {
-	zapx.Error(msg, fields...)
+	doError(nil, msg, fields...)
 }
 
 func Errorf(format string, v ...interface{}) {
-	zapx.Errorf(format, v...)
+	doErrorf(nil, format, v...)
 }
 
 func Errorw(msg string, keysAndValues ...interface{}) {
-	zapx.Errorw(msg, keysAndValues...)
+	doErrorw(nil, msg, keysAndValues...)
 }
 
 func Panic(msg string, fields ...zapx.Field) {
-	zapx.Panic(msg, fields...)
+	doPanic(nil, msg, fields...)
 }
 func Panicf(format string, v ...interface{}) {
-	zapx.Panicf(format, v...)
+	doPanicf(nil, format, v...)
 }
 func Panicw(msg string, keysAndValues ...interface{}) {
-	zapx.Panicw(msg, keysAndValues...)
+	doPanicw(nil, msg, keysAndValues...)
 }
 func Fatal(msg string, fields ...zapx.Field) {
-	zapx.Fatal(msg, fields...)
+	doFatal(nil, msg, fields...)
 }
 func Fatalf(format string, v ...interface{}) {
-	zapx.Fatalf(format, v...)
+	doFatalf(nil, format, v...)
 }
 func Fatalw(msg string, keysAndValues ...interface{}) {
-	zapx.Fatalw(msg, keysAndValues...)
+	doFatalw(nil, msg, keysAndValues...)
 }
 
 func NewZapWriter(name string) *zapx.ZapWriter {
@@ -337,4 +283,178 @@ func NewZapWriter(name string) *zapx.ZapWriter {
 
 func Flush() {
 	zapx.Flush()
+}
+
+func doInfo(ctx context.Context, msg string, fields ...zapx.Field) {
+	if ctx != nil {
+		logObj.ar_logger.Info(msg, field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Info(msg)
+	}
+	zapx.Info(msg, fields...)
+}
+
+func doInfof(ctx context.Context, format string, v ...interface{}) {
+	if ctx != nil {
+		logObj.ar_logger.Info(fmt.Sprintf(format, v...), field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Info(fmt.Sprintf(format, v...))
+	}
+	zapx.Infof(format, v...)
+}
+
+func doInfow(ctx context.Context, msg string, keysAndValues ...interface{}) {
+	if ctx != nil {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Info(msg, field.WithAttribute(attr), field.WithContext(ctx))
+	} else {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Info(msg, field.WithAttribute(attr))
+	}
+	zapx.Infow(msg, keysAndValues...)
+}
+
+func doDebugw(ctx context.Context, msg string, keysAndValues ...interface{}) {
+	if ctx != nil {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Debug(msg, field.WithAttribute(attr), field.WithContext(ctx))
+	} else {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Debug(msg, field.WithAttribute(attr))
+	}
+	zapx.Debugw(msg, keysAndValues)
+}
+
+func doDebug(ctx context.Context, msg string, fields ...zapx.Field) {
+	if ctx != nil {
+		logObj.ar_logger.Debug(msg, field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Debug(msg)
+	}
+	zapx.Debug(msg, fields...)
+}
+
+func doDebugf(ctx context.Context, format string, v ...interface{}) {
+	if ctx != nil {
+		logObj.ar_logger.Debug(fmt.Sprintf(format, v...), field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Debug(fmt.Sprintf(format, v...))
+	}
+	zapx.Debugf(format, v...)
+}
+
+func doWarn(ctx context.Context, msg string, fields ...zapx.Field) {
+	if ctx != nil {
+		logObj.ar_logger.Warn(msg, field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Warn(msg)
+	}
+	zapx.Warn(msg, fields...)
+}
+
+func doWarnf(ctx context.Context, format string, v ...interface{}) {
+	if ctx != nil {
+		logObj.ar_logger.Warn(fmt.Sprintf(format, v...), field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Warn(fmt.Sprintf(format, v...))
+	}
+	zapx.Warnf(format, v...)
+}
+
+func doWarnw(ctx context.Context, msg string, keysAndValues ...interface{}) {
+	if ctx != nil {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Warn(msg, field.WithAttribute(attr), field.WithContext(ctx))
+	} else {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Warn(msg, field.WithAttribute(attr))
+	}
+	zapx.Warnw(msg, keysAndValues...)
+}
+
+func doError(ctx context.Context, msg string, fields ...zapx.Field) {
+	if ctx != nil {
+		logObj.ar_logger.Error(msg, field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Error(msg)
+	}
+	zapx.Error(msg, fields...)
+}
+
+func doErrorf(ctx context.Context, format string, v ...interface{}) {
+	if ctx != nil {
+		logObj.ar_logger.Error(fmt.Sprintf(format, v...), field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Error(fmt.Sprintf(format, v...))
+	}
+	zapx.Errorf(format, v...)
+}
+
+func doErrorw(ctx context.Context, msg string, keysAndValues ...interface{}) {
+	if ctx != nil {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Error(msg, field.WithAttribute(attr), field.WithContext(ctx))
+	} else {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Error(msg, field.WithAttribute(attr))
+	}
+	zapx.Errorw(msg, keysAndValues...)
+}
+
+func doPanic(ctx context.Context, msg string, fields ...zapx.Field) {
+	if ctx != nil {
+		logObj.ar_logger.Error(msg, field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Error(msg)
+	}
+	zapx.Panic(msg, fields...)
+}
+
+func doPanicf(ctx context.Context, format string, v ...interface{}) {
+	if ctx != nil {
+		logObj.ar_logger.Error(fmt.Sprintf(format, v...), field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Error(fmt.Sprintf(format, v...))
+	}
+	zapx.Panicf(format, v...)
+}
+
+func doPanicw(ctx context.Context, msg string, keysAndValues ...interface{}) {
+	if ctx != nil {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Error(msg, field.WithAttribute(attr), field.WithContext(ctx))
+	} else {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Error(msg, field.WithAttribute(attr))
+	}
+	zapx.Panicw(msg, keysAndValues...)
+}
+
+func doFatal(ctx context.Context, msg string, fields ...zapx.Field) {
+	if ctx != nil {
+		logObj.ar_logger.Fatal(msg, field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Fatal(msg)
+	}
+	zapx.Fatal(msg, fields...)
+}
+
+func doFatalf(ctx context.Context, format string, v ...interface{}) {
+	if ctx != nil {
+		logObj.ar_logger.Fatal(fmt.Sprintf(format, v...), field.WithContext(ctx))
+	} else {
+		logObj.ar_logger.Fatal(fmt.Sprintf(format, v...))
+	}
+	zapx.Fatalf(format, v...)
+}
+
+func doFatalw(ctx context.Context, msg string, keysAndValues ...interface{}) {
+	if ctx != nil {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Fatal(msg, field.WithAttribute(attr), field.WithContext(ctx))
+	} else {
+		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
+		logObj.ar_logger.Fatal(msg, field.WithAttribute(attr))
+	}
+	zapx.Fatalw(msg, keysAndValues...)
 }
