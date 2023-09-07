@@ -77,7 +77,7 @@ func InitLogger(cs zapx.LogConfigs, tc *common.TelemetryConf) {
 func initARLog(config *common.TelemetryConf) spanLog.Logger {
 	// ARLogger 程序日志记录器，使用异步发送模式，无返回值。
 	//spanLog.AllLevel
-	var ARLogger = spanLog.NewSamplerLogger(spanLog.WithSample(1.0), spanLog.WithLevel(config.LogLevel))
+	var ARLogger = spanLog.NewSamplerLogger(spanLog.WithSample(1.0), spanLog.WithLevel(getLogLevel(config.LogLevel)))
 	// 初始化ar_log
 	public.SetServiceInfo(config.ServerName, config.ServerVersion, "")
 	// 1.初始化系统日志器，系统日志在控制台输出，同时上报到AnyRobot。
@@ -92,9 +92,33 @@ func initARLog(config *common.TelemetryConf) spanLog.Logger {
 	// 运行SystemLogger日志器。
 	go systemLogRunner.Run()
 
-	ARLogger.SetLevel(config.LogLevel)
+	ARLogger.SetLevel(getLogLevel(config.LogLevel))
 	ARLogger.SetRuntime(systemLogRunner)
 	return ARLogger
+}
+
+// getLogLevel Log配置转换为spanlog配置，默认不填的日志级别为error
+func getLogLevel(level string) int {
+	switch level {
+	case common.ALL:
+		return spanLog.AllLevel
+	case common.TRACE:
+		return spanLog.TraceLevel
+	case common.DEBUG:
+		return spanLog.DebugLevel
+	case common.ERROR:
+		return spanLog.ErrorLevel
+	case common.FATAL:
+		return spanLog.FatalLevel
+	case common.WARN:
+		return spanLog.WarnLevel
+	case common.INFO:
+		return spanLog.InfoLevel
+	case common.OFF:
+		return spanLog.OffLevel
+	default:
+		return spanLog.ErrorLevel
+	}
 }
 
 func (s *spanLogger) Info(msg string, fields ...zapx.Field) {

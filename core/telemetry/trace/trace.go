@@ -65,11 +65,10 @@ func StartConsumerSpan(ctx context.Context) (context.Context, trace.Span) {
 		newCtx, span := ar_trace.Tracer.Start(ctx, "unknow", trace.WithSpanKind(trace.SpanKindConsumer))
 		return newCtx, span
 	}
+
 	funcPaths := strings.Split(runtime.FuncForPC(pc).Name(), "/")
 	spanName := funcPaths[len(funcPaths)-1]
-
 	newCtx, span := ar_trace.Tracer.Start(ctx, spanName, trace.WithSpanKind(trace.SpanKindConsumer))
-
 	span.SetAttributes(attribute.String(FUNC_PATH, fmt.Sprintf("%s:%v", file, linkNo)))
 
 	return newCtx, span
@@ -83,18 +82,19 @@ func StartProducerSpan(ctx context.Context) (context.Context, trace.Span) {
 		newCtx, span := ar_trace.Tracer.Start(ctx, "unknow", trace.WithSpanKind(trace.SpanKindProducer))
 		return newCtx, span
 	}
+
 	funcPaths := strings.Split(runtime.FuncForPC(pc).Name(), "/")
 	spanName := funcPaths[len(funcPaths)-1]
-
 	newCtx, span := ar_trace.Tracer.Start(ctx, spanName, trace.WithSpanKind(trace.SpanKindProducer))
-
 	span.SetAttributes(attribute.String(FUNC_PATH, fmt.Sprintf("%s:%v", file, linkNo)))
 
 	return newCtx, span
 }
 
-func EndSpan(ctx context.Context) {
-	trace.SpanFromContext(ctx).End()
+// EndSpan 关闭span
+func EndSpan(ctx context.Context, err error) {
+	span := trace.SpanFromContext(ctx)
+	TelemetrySpanEnd(span, err)
 }
 
 // TelemetrySpanEnd 关闭span
