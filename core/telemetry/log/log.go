@@ -174,7 +174,7 @@ func (s *spanLogger) Warn(msg string, fields ...zapx.Field) {
 
 func (s *spanLogger) Warnf(format string, v ...interface{}) {
 	if s.ctx != nil {
-		logObj.ar_logger.Debug(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
+		logObj.ar_logger.Warn(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
 	}
 	zapx.Warnf(format, v...)
 }
@@ -182,7 +182,7 @@ func (s *spanLogger) Warnf(format string, v ...interface{}) {
 func (s *spanLogger) Warnw(msg string, keysAndValues ...interface{}) {
 	if s.ctx != nil {
 		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Debug(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
+		logObj.ar_logger.Warn(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
 	}
 	zapx.Warnw(msg, keysAndValues...)
 }
@@ -196,7 +196,7 @@ func (s *spanLogger) Error(msg string, fields ...zapx.Field) {
 
 func (s *spanLogger) Errorf(format string, v ...interface{}) {
 	if s.ctx != nil {
-		logObj.ar_logger.Debug(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
+		logObj.ar_logger.Error(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
 	}
 	zapx.Errorf(format, v...)
 }
@@ -204,27 +204,27 @@ func (s *spanLogger) Errorf(format string, v ...interface{}) {
 func (s *spanLogger) Errorw(msg string, keysAndValues ...interface{}) {
 	if s.ctx != nil {
 		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Fatal(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
+		logObj.ar_logger.Error(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
 	}
 	zapx.Errorw(msg, keysAndValues...)
 }
 
 func (s *spanLogger) Panic(msg string, fields ...zapx.Field) {
 	if s.ctx != nil {
-		logObj.ar_logger.Fatal(msg, field.WithContext(s.ctx))
+		logObj.ar_logger.Error(msg, field.WithContext(s.ctx))
 	}
 	zapx.Panic(msg, fields...)
 }
 func (s *spanLogger) Panicf(format string, v ...interface{}) {
 	if s.ctx != nil {
-		logObj.ar_logger.Fatal(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
+		logObj.ar_logger.Error(fmt.Sprintf(format, v...), field.WithContext(s.ctx))
 	}
 	zapx.Panicf(format, v...)
 }
 func (s *spanLogger) Panicw(msg string, keysAndValues ...interface{}) {
 	if s.ctx != nil {
 		attr := field.NewAttribute("keysAndValues", field.MallocJsonField(keysAndValues))
-		logObj.ar_logger.Fatal(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
+		logObj.ar_logger.Error(msg, field.WithAttribute(attr), field.WithContext(s.ctx))
 	}
 	zapx.Panicw(msg, keysAndValues...)
 }
