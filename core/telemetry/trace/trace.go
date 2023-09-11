@@ -15,7 +15,6 @@ import (
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	semconv "go.opentelemetry.io/otel/semconv/v1.17.0"
-	"go.opentelemetry.io/otel/semconv/v1.17.0/httpconv"
 	"go.opentelemetry.io/otel/trace"
 
 	"context"
@@ -161,12 +160,13 @@ func MiddlewareTrace() gin.HandlerFunc {
 		c.Next()
 
 		status := c.Writer.Status()
-		span.SetStatus(httpconv.ServerStatus(status))
+		if status/100 >= 4 {
+			span.SetStatus(codes.Error, "REQUEST FAILED")
+		} else {
+			span.SetStatus(codes.Ok, "OK")
+		}
 		if status > 0 {
 			span.SetAttributes(semconv.HTTPStatusCode(status))
-		}
-		if len(c.Errors) > 0 {
-			span.SetAttributes(attribute.String("gin.errors", c.Errors.String()))
 		}
 	}
 }
