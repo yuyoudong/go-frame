@@ -14,6 +14,8 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	semconv "go.opentelemetry.io/otel/semconv/v1.17.0"
+	"go.opentelemetry.io/otel/semconv/v1.17.0/httpconv"
 	"go.opentelemetry.io/otel/trace"
 
 	"context"
@@ -145,4 +147,26 @@ func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvi
 	otel.SetTracerProvider(tracerProvider)
 	return tracerProvider
 
+}
+
+// MiddlewareTrace 接口层链路追踪，设置span
+func MiddlewareTrace() gin.HandlerFunc {
+
+	return func(c *gin.Context) {
+		newCtx, span := StartServerSpan(c)
+		defer span.End()
+		req := c.Request.WithContext(newCtx)
+		c.Request = req
+
+		c.Next()
+
+		status := c.Writer.Status()
+		span.SetStatus(httpconv.ServerStatus(status))
+		if status > 0 {
+			span.SetAttributes(semconv.HTTPStatusCode(status))
+		}
+		if len(c.Errors) > 0 {
+			span.SetAttributes(attribute.String("gin.errors", c.Errors.String()))
+		}
+	}
 }
