@@ -83,7 +83,9 @@ func initARLog(config *common.TelemetryConf) spanLog.Logger {
 	public.SetServiceInfo(config.ServerName, config.ServerVersion, "")
 	// 1.初始化系统日志器，系统日志在控制台输出，同时上报到AnyRobot。
 	//systemLogClient := public.NewFileClient("")
-	systemLogClient := public.NewHTTPClient(public.WithAnyRobotURL(config.LogUrl))
+	systemLogClient := public.NewHTTPClient(public.WithAnyRobotURL(config.LogUrl),
+		public.WithCompression(1), public.WithTimeout(10*time.Second),
+		public.WithRetry(true, 5*time.Second, 30*time.Second, 1*time.Minute))
 	systemLogExporter := ar_log.NewExporter(systemLogClient)
 	systemLogWriter := open_standard.OpenTelemetryWriter(
 		encoder.NewJsonEncoderWithExporters(systemLogExporter),
