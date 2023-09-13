@@ -140,9 +140,14 @@ func NewOtelHttpClient() *http.Client {
 // InitTracer 初始化trace
 func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvider {
 	public.SetServiceInfo(tc.ServerName, tc.ServerVersion, "")
-	traceClient := public.NewHTTPClient(public.WithAnyRobotURL(tc.TraceUrl))
+	traceClient := public.NewHTTPClient(public.WithAnyRobotURL(tc.TraceUrl),
+		public.WithCompression(1), public.WithTimeout(10*time.Second),
+		public.WithRetry(true, 5*time.Second, 30*time.Second, 1*time.Minute))
 	traceExporter := ar_trace.NewExporter(traceClient)
-	tracerProvider := sdktrace.NewTracerProvider(sdktrace.WithBatcher(traceExporter), sdktrace.WithResource(ar_trace.TraceResource()))
+	tracerProvider := sdktrace.NewTracerProvider(sdktrace.WithBatcher(traceExporter,
+		sdktrace.WithMaxQueueSize(50000), sdktrace.WithBlocking(),
+		sdktrace.WithMaxExportBatchSize(500),
+		sdktrace.WithExportTimeout(time.Hour)), sdktrace.WithResource(ar_trace.TraceResource()))
 	otel.SetTracerProvider(tracerProvider)
 	return tracerProvider
 

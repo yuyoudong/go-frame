@@ -6,6 +6,7 @@ type TelemetryConf struct {
 	LogUrl        string `json:"logUrl"`
 	ServerName    string `json:"serverName"`
 	ServerVersion string `json:"serverVersion"`
+	TraceEnabled  bool   `json:"traceEnabled,string"`
 }
 
 const (
