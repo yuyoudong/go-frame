@@ -51,7 +51,7 @@ func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
 
 // StartServerSpan 接口层调用时使用
 func StartServerSpan(ctx *gin.Context) (context.Context, trace.Span) {
-	newCtx, span := ar_trace.Tracer.Start(ctx, ctx.FullPath(), trace.WithSpanKind(trace.SpanKindServer))
+	newCtx, span := ar_trace.Tracer.Start(ctx.Request.Context(), ctx.FullPath(), trace.WithSpanKind(trace.SpanKindServer))
 	span.SetAttributes(attribute.String(HTTP_METHOD, ctx.Request.Method))
 	span.SetAttributes(attribute.String(HTTP_ROUTE, ctx.FullPath()))
 	span.SetAttributes(attribute.String(HTTP_CLIENT_IP, ctx.ClientIP()))
@@ -141,6 +141,7 @@ func NewOtelHttpClient() *http.Client {
 func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvider {
 	if tc.TraceEnabled {
 		public.SetServiceInfo(tc.ServerName, tc.ServerVersion, "")
+
 		traceClient := public.NewHTTPClient(public.WithAnyRobotURL(tc.TraceUrl),
 			public.WithCompression(1), public.WithTimeout(10*time.Second),
 			public.WithRetry(true, 5*time.Second, 30*time.Second, 1*time.Minute))
@@ -160,6 +161,7 @@ func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvi
 func MiddlewareTrace() gin.HandlerFunc {
 
 	return func(c *gin.Context) {
+
 		newCtx, span := StartServerSpan(c)
 		defer span.End()
 		req := c.Request.WithContext(newCtx)
