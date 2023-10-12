@@ -14,6 +14,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.17.0"
 	"go.opentelemetry.io/otel/trace"
 
@@ -50,12 +51,14 @@ func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
 }
 
 // StartServerSpan 接口层调用时使用
-func StartServerSpan(ctx *gin.Context) (context.Context, trace.Span) {
-	newCtx, span := ar_trace.Tracer.Start(ctx.Request.Context(), ctx.FullPath(), trace.WithSpanKind(trace.SpanKindServer))
-	span.SetAttributes(attribute.String(HTTP_METHOD, ctx.Request.Method))
-	span.SetAttributes(attribute.String(HTTP_ROUTE, ctx.FullPath()))
-	span.SetAttributes(attribute.String(HTTP_CLIENT_IP, ctx.ClientIP()))
-	return newCtx, span
+func StartServerSpan(c *gin.Context) (ctx context.Context, span trace.Span) {
+	ctx = otel.GetTextMapPropagator().Extract(context.Background(), propagation.HeaderCarrier(c.Request.Header))
+	ctx, span = ar_trace.Tracer.Start(ctx, c.FullPath(), trace.WithSpanKind(trace.SpanKindServer))
+
+	span.SetAttributes(attribute.String(HTTP_METHOD, c.Request.Method))
+	span.SetAttributes(attribute.String(HTTP_ROUTE, c.FullPath()))
+	span.SetAttributes(attribute.String(HTTP_CLIENT_IP, c.ClientIP()))
+	return ctx, span
 }
 
 // StartConsumerSpan 消费者消费消息时记录使用
@@ -151,6 +154,7 @@ func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvi
 			sdktrace.WithMaxExportBatchSize(500),
 			sdktrace.WithExportTimeout(time.Hour)), sdktrace.WithResource(ar_trace.TraceResource()))
 		otel.SetTracerProvider(tracerProvider)
+		otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
 		return tracerProvider
 	} else {
 		return nil
