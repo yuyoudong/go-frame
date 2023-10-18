@@ -37,6 +37,9 @@ const (
 
 // StartInternalSpan 内部方法调用
 func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
+	if c, ok := ctx.(*gin.Context); ok {
+		ctx = c.Request.Context()
+	}
 	pc, file, linkNo, ok := runtime.Caller(1)
 	if !ok {
 		log.Error("start span error")
@@ -52,9 +55,12 @@ func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
 
 // StartServerSpan 接口层调用时使用
 func StartServerSpan(c *gin.Context) (ctx context.Context, span trace.Span) {
-	ctx = otel.GetTextMapPropagator().Extract(context.Background(), propagation.HeaderCarrier(c.Request.Header))
+	newCtx := context.Background()
+	for key, val := range c.Keys {
+		newCtx = context.WithValue(newCtx, key, val)
+	}
+	ctx = otel.GetTextMapPropagator().Extract(newCtx, propagation.HeaderCarrier(c.Request.Header))
 	ctx, span = ar_trace.Tracer.Start(ctx, c.FullPath(), trace.WithSpanKind(trace.SpanKindServer))
-
 	span.SetAttributes(attribute.String(HTTP_METHOD, c.Request.Method))
 	span.SetAttributes(attribute.String(HTTP_ROUTE, c.FullPath()))
 	span.SetAttributes(attribute.String(HTTP_CLIENT_IP, c.ClientIP()))
