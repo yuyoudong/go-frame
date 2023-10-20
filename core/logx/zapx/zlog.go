@@ -182,9 +182,11 @@ func CustomAddCallerSkip(skip int, cs ...Options) {
 		}
 		_, ok := loggerMap[c.Name]
 		if ok {
-			loggerMap[c.Name] = c.ZapLoggerAddSkip(skip)
-			if std.Config.Name == c.Name {
-				std = loggerMap[c.Name]
+			if c.EnableCaller {
+				loggerMap[c.Name] = c.ZapLoggerAddSkip(skip)
+				if std.Config.Name == c.Name {
+					std = loggerMap[c.Name]
+				}
 			}
 		}
 	}
