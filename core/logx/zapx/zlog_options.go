@@ -82,3 +82,17 @@ func (opts Options) ZapLogger() *zapLogger {
 		zapLogger: l.Named(opts.Name),
 	}
 }
+
+func (opts Options) ZapLoggerAddSkip(skip int) *zapLogger {
+	core := opts.core()
+	options := opts.options()
+	if opts.EnableCaller {
+		options = append(options, zap.AddCaller(), zap.AddCallerSkip(ZapCallerSkip+skip))
+	}
+	l := zap.New(core, options...)
+	zap.RedirectStdLog(l)
+	return &zapLogger{
+		Config:    opts,
+		zapLogger: l.Named(opts.Name),
+	}
+}

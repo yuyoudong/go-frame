@@ -3,10 +3,11 @@ package zapx
 import (
 	"context"
 	"fmt"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
 	"log"
 	"sync"
+
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
 )
 
 var (
@@ -167,6 +168,26 @@ func Load(cs ...Options) {
 //Loads create loggers by config
 func Loads(cs LogConfigs) {
 	Load(cs.Logs...)
+}
+
+func CustomAddCallerSkips(skip int, cs LogConfigs) {
+	CustomAddCallerSkip(skip, cs.Logs...)
+}
+
+// 根据配置，再次创建新的logger对象，增加一次skip
+func CustomAddCallerSkip(skip int, cs ...Options) {
+	for _, c := range cs {
+		if c.Name == "" {
+			continue
+		}
+		_, ok := loggerMap[c.Name]
+		if ok {
+			loggerMap[c.Name] = c.ZapLoggerAddSkip(skip)
+			if std.Config.Name == c.Name {
+				std = loggerMap[c.Name]
+			}
+		}
+	}
 }
 
 //Reload config
