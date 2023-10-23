@@ -72,7 +72,7 @@ func InitLogger(cs zapx.LogConfigs, tc *common.TelemetryConf) {
 		zapx.Loads(cs)
 		skip := 1
 		// 增加callerskip，因为telemetry/log对zapx进行了一次封装
-		zapx.CustomAddCallerSkips(skip, cs)
+		zapx.CustomLoads(skip, cs)
 		//zapx = zapx.GetLogger(cs.Logs[0].Name)
 	})
 
