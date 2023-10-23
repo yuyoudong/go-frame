@@ -170,25 +170,38 @@ func Loads(cs LogConfigs) {
 	Load(cs.Logs...)
 }
 
-func CustomAddCallerSkips(skip int, cs LogConfigs) {
-	CustomAddCallerSkip(skip, cs.Logs...)
+func CustomLoads(skip int, cs LogConfigs) {
+	CustomLoad(skip, cs.Logs...)
 }
 
-// 根据配置，再次创建新的logger对象，增加一次skip
-func CustomAddCallerSkip(skip int, cs ...Options) {
+// 根据配置，创建新的logger对象，增加一次skip
+func CustomLoad(skip int, cs ...Options) {
+	hasDefault := false
+	if skip < 0 {
+		skip = 0
+	}
 	for _, c := range cs {
 		if c.Name == "" {
-			continue
+			panic("missing logger name")
 		}
 		_, ok := loggerMap[c.Name]
 		if ok {
-			if c.EnableCaller {
-				loggerMap[c.Name] = c.ZapLoggerAddSkip(skip)
-				if std.Config.Name == c.Name {
-					std = loggerMap[c.Name]
-				}
-			}
+			panic(fmt.Errorf("dulicated logger name '%s'", c.Name))
 		}
+		if c.Default && !std.Config.local {
+			panic(fmt.Errorf("duplicated default logger '%s'", c.Name))
+		}
+		loggerMap[c.Name] = c.ZapLoggerAddSkip(skip)
+		if c.Default {
+			hasDefault = true
+			std = loggerMap[c.Name]
+		}
+	}
+	if len(loggerMap) <= 0 {
+		loggerMap[std.Config.Name] = std
+	}
+	if !hasDefault && len(cs) > 0 {
+		std = loggerMap[cs[0].Name]
 	}
 }
 
