@@ -1,20 +1,41 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+Translate to: [English](README.md) | [简体中文](README_zh.md)
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+# Af-Go-Frame
+af-go-frame is a light wight Go microservices framework base on Gin, And integrated library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## Goals
+we dedicated to boosts your productivity. With the integration of excellent resources and further support, programmers can get rid of most issues might encounter in the field of distributed systems and software engineering such that they are allowed to focus on the release of businesses only.
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+
+### Principles
+* **Simple**: Appropriate design with plain and easy code.
+* **General**: Cover the various utilities for business development.
+* **Highly efficient**: Speeding up the efficiency of businesses upgrading.
+* **Stable**: The base libs validated in the production environment have the characteristics of high testability, high coverage as well as high security and reliability.
+* **Robust**: Eliminating misusing through high quality of the base libs.
+* **High-performance**: Optimal performance, with zap logger insider
+* **Expandability**: Properly designed interfaces where you can expand utilities such as base libs to meet your further requirements.
+* **Fault-tolerance**: Designed against failure, enhance the understanding and exercising of SRE.
+* **Toolchain**: Includes an extensive toolchain.
+
+
+
+## Features
+* [Config](docs/component/config.md) ：support multi config source, multi config file
+* [Logger](docs/component/logger.md) ：standard Log interface, Base on zap
+
+
+## Getting Started
+
+### Dependency
+- [Go>=1.18](https://golang.org/dl/)
+
+we provide demo project blow:
+* [af-goframe-demo](https://github.com/jinguoxing/af-goframe-demo)
+
+
+
+## License
+
+The af-go-frame framework is open-sourced software licensed under the [MIT license](./LICENSE).
