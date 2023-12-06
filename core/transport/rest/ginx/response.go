@@ -37,9 +37,9 @@ func ResList(c *gin.Context, list interface{}, totalCount int) {
 
 }
 func ResBadRequestJson(c *gin.Context, err error) {
-	ResErrJsonWithCode(c, err, http.StatusBadRequest)
+	ResErrJsonWithCode(c, http.StatusBadRequest, err)
 }
-func ResErrJsonWithCode(c *gin.Context, err error, code int) {
+func ResErrJsonWithCode(c *gin.Context, code int, err error) {
 	c.Writer.WriteHeader(code)
 	ResErrJson(c, err)
 }
@@ -81,7 +81,7 @@ func ResErrJson(c *gin.Context, err error) {
 	})
 }
 
-func AbortResponseWithCode(c *gin.Context, err error, code int) {
+func AbortResponseWithCode(c *gin.Context, code int, err error) {
 	c.Writer.WriteHeader(code)
 	AbortResponse(c, err)
 }
