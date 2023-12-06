@@ -81,6 +81,10 @@ func ResErrJson(c *gin.Context, err error) {
 	})
 }
 
+func AbortResponseWithCode(c *gin.Context, err error, code int) {
+	c.Writer.WriteHeader(code)
+	AbortResponse(c, err)
+}
 func AbortResponse(c *gin.Context, err error) {
 	var code = agerrors.Code(err)
 	if err == nil {
