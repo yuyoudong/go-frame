@@ -224,7 +224,7 @@ func List[T any]() []T {
 	return results
 }
 
-func Objects[T any]() []Object {
+func Objects[T any](orders ...bool) []Object {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
@@ -233,9 +233,11 @@ func Objects[T any]() []Object {
 	for _, obj := range maps.stringEnumRecord {
 		results = append(results, obj)
 	}
-	sort.Slice(results, func(i, j int) bool {
-		return results[i].Integer.Uint32() < results[j].Integer.Uint32()
-	})
+	if len(orders) > 0 && orders[0] {
+		sort.Slice(results, func(i, j int) bool {
+			return results[i].Integer.Uint32() < results[j].Integer.Uint32()
+		})
+	}
 	return results
 }
 
