@@ -1,6 +1,8 @@
 package enum
 
 import (
+	"encoding/json"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"strings"
 	"testing"
@@ -88,4 +90,10 @@ func TestBits(t *testing.T) {
 func TestQuery(t *testing.T) {
 	assert.NotNil(t, Query("FlowchartClassEnum", "正常"))
 	assert.NotNil(t, Query("FlowchartClassEnum", "normal"))
+}
+
+func TestObjects(t *testing.T) {
+	objs := Objects[DataKind]()
+	bs, _ := json.Marshal(objs)
+	fmt.Print(string(bs))
 }

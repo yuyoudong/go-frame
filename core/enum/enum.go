@@ -48,6 +48,7 @@ var typeRecords = make(map[string]any)
 
 //Object one enum object
 type Object struct {
+	index   int          // 插入的顺序
 	Integer *IntegerType // 枚举整形值
 	String  string       // 枚举的字符串表示值，英文
 	Display string       // 枚举的前端展示值，中文
@@ -90,6 +91,7 @@ func set[T any](e *T) {
 		typeRecords[ObjectName[T]()] = key
 	}
 	a := (*Object)(unsafe.Pointer(e))
+	a.index = len(maps.stringEnumRecord)
 	maps.stringEnumRecord[a.String] = *a
 	maps.intEnumRecord[*a.Integer] = *a
 	if a.Display != "" {
@@ -224,7 +226,7 @@ func List[T any]() []T {
 	return results
 }
 
-func Objects[T any](orders ...bool) []Object {
+func Objects[T any]() []Object {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
@@ -233,11 +235,9 @@ func Objects[T any](orders ...bool) []Object {
 	for _, obj := range maps.stringEnumRecord {
 		results = append(results, obj)
 	}
-	if len(orders) > 0 && orders[0] {
-		sort.Slice(results, func(i, j int) bool {
-			return results[i].Integer.Uint32() < results[j].Integer.Uint32()
-		})
-	}
+	sort.Slice(results, func(i, j int) bool {
+		return results[i].index < results[j].index
+	})
 	return results
 }
 
