@@ -39,14 +39,14 @@ type Redis struct {
 }
 
 func getRedisEnv(c RedisConf) *RedisConf {
-	env := os.Getenv("REDISCLUSTERMODE")
+	env := os.Getenv("REDIS_CONNECT_TYPE")
 	if env == sentinelType {
 		c.Type = sentinelType
 	} else if env == clusterType {
 		c.Type = clusterType
 	} else if env == standaloneType {
 		c.Type = standaloneType
-	} else if env == masterSlaveType || (utils.IsNotBlank(os.Getenv("REDISREADPASS")) && utils.IsNotBlank(os.Getenv("REDISWRITEPORT"))) {
+	} else if env == masterSlaveType || (utils.IsNotBlank(os.Getenv("REDIS_READ_PASSWORD")) && utils.IsNotBlank(os.Getenv("REDIS_WRITE_PORT"))) {
 		c.Type = masterSlaveType
 	}
 	return &c
@@ -69,12 +69,12 @@ func InitRedisConf(c RedisConf) *Redis {
 }
 
 func newRedisNode(rc RedisConf) *Redis {
-	host := os.Getenv("REDISHOST")
-	port := os.Getenv("REDISPORT")
+	host := os.Getenv("REDIS_HOST")
+	port := os.Getenv("REDIS_PORT")
 	if utils.IsNotBlank(host) && utils.IsNotBlank(port) {
 		rc.Addrs = []string{fmt.Sprintf("%s:%s", host, port)}
 	}
-	pass := os.Getenv("REDISREADPASS")
+	pass := os.Getenv("REDIS_READ_PASSWORD")
 	if utils.IsBlank(pass) {
 		pass = rc.Pass
 	}
@@ -97,28 +97,28 @@ func newRedisNode(rc RedisConf) *Redis {
 }
 
 func newRedisSentinel(rc RedisConf) *Redis {
-	host := os.Getenv("REDISHOST")
-	port := os.Getenv("REDISPORT")
+	host := os.Getenv("REDIS_SENTINEL_HOST")
+	port := os.Getenv("REDIS_SENTINEL_PORT")
 	if utils.IsNotBlank(host) && utils.IsNotBlank(port) {
 		rc.Addrs = []string{fmt.Sprintf("%s:%s", host, port)}
 	}
-	username := os.Getenv("REDISUSER")
+	username := os.Getenv("REDIS_USER_NAME")
 	if utils.IsBlank(username) {
 		username = rc.Username
 	}
-	pass := os.Getenv("REDISPASS")
+	pass := os.Getenv("REDIS_PASSWORD")
 	if utils.IsBlank(pass) {
 		pass = rc.Pass
 	}
-	sentineluser := os.Getenv("SENTINELUSER")
+	sentineluser := os.Getenv("REDIS_SENTINEL_USER_NAME")
 	if utils.IsBlank(sentineluser) {
 		sentineluser = rc.Username
 	}
-	sentinelpass := os.Getenv("SENTINELPASS")
+	sentinelpass := os.Getenv("REDIS_SENTINEL_PASSWORD")
 	if utils.IsBlank(sentinelpass) {
 		sentinelpass = rc.Pass
 	}
-	masterName := os.Getenv("SENTINELMASTER")
+	masterName := os.Getenv("REDIS_MASTER_NAME")
 	if utils.IsBlank(masterName) {
 		masterName = rc.MasterName
 	}
@@ -141,12 +141,12 @@ func newRedisSentinel(rc RedisConf) *Redis {
 }
 
 func newRedisCluster(rc RedisConf) *Redis {
-	host := os.Getenv("REDISHOST")
-	port := os.Getenv("REDISPORT")
+	host := os.Getenv("REDIS_HOST")
+	port := os.Getenv("REDIS_PORT")
 	if utils.IsNotBlank(host) && utils.IsNotBlank(port) {
 		rc.Addrs = []string{fmt.Sprintf("%s:%s", host, port)}
 	}
-	pass := os.Getenv("REDISPASS")
+	pass := os.Getenv("REDIS_PASSWORD")
 	if utils.IsBlank(pass) {
 		pass = rc.Pass
 	}
@@ -171,8 +171,8 @@ func newRedisWriteRead() *Redis {
 	redis := &Redis{
 		Write: red.NewClient(&red.Options{
 			Addr:            fmt.Sprintf("%s:%s", os.Getenv("REDISWRITEHOST"), os.Getenv("REDISWRITEPORT")),
-			Username:        os.Getenv("REDISWRITEUSER"),
-			Password:        os.Getenv("REDISWRITEPASS"),
+			Username:        os.Getenv("REDIS_WRITE_USER"),
+			Password:        os.Getenv("REDIS_WRITE_PASSWORD"),
 			DialTimeout:     8 * time.Second,
 			PoolSize:        0,
 			MinIdleConns:    15,
@@ -181,9 +181,9 @@ func newRedisWriteRead() *Redis {
 			MaxRetryBackoff: 512 * time.Millisecond,
 		}),
 		Read: red.NewClient(&red.Options{
-			Addr:            fmt.Sprintf("%s:%s", os.Getenv("REDISREADHOST"), os.Getenv("REDISREADPORT")),
-			Username:        os.Getenv("REDISREADUSER"),
-			Password:        os.Getenv("REDISREADPASS"),
+			Addr:            fmt.Sprintf("%s:%s", os.Getenv("REDIS_READ_HOST"), os.Getenv("REDIS_READ_PORT")),
+			Username:        os.Getenv("REDIS_READ_USER"),
+			Password:        os.Getenv("REDIS_READ_PASSWORD"),
 			DialTimeout:     8 * time.Second,
 			PoolSize:        0,
 			MinIdleConns:    15,
