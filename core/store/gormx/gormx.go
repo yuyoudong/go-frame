@@ -85,6 +85,10 @@ func New(opts *Options) (*gorm.DB, error) {
 	} else {
 		sqlDB.SetMaxIdleConns(defaultMaxIdleConnCount)
 	}
+	//连接重试
+	if err = sqlDB.Ping(); err != nil {
+		return nil, err
+	}
 
 	return db, nil
 }
