@@ -195,7 +195,8 @@ func newRedisWriteRead() *Redis {
 	return redis
 }
 
-func NewRedisSentinel(rc RedisConf) *redis.Client {
+func NewRedisSentinelAuto() *redis.Client {
+	rc := RedisConf{}
 	host := os.Getenv("REDIS_SENTINEL_HOST")
 	port := os.Getenv("REDIS_SENTINEL_PORT")
 	if utils.IsNotBlank(host) && utils.IsNotBlank(port) {
