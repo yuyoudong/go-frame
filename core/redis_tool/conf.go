@@ -1,9 +1,9 @@
-package redis
+package redis_tool
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/utils"
 	"fmt"
-	red "github.com/go-redis/redis/v8"
+	"github.com/go-redis/redis/v8"
 	"os"
 	"time"
 )
@@ -34,8 +34,8 @@ const (
 var rl *Redis
 
 type Redis struct {
-	Write red.Cmdable
-	Read  red.Cmdable
+	Write redis.Cmdable
+	Read  redis.Cmdable
 }
 
 func getRedisEnv(c RedisConf) *RedisConf {
@@ -78,7 +78,7 @@ func newRedisNode(rc RedisConf) *Redis {
 	if utils.IsBlank(pass) {
 		pass = rc.Pass
 	}
-	var client = red.NewClient(&red.Options{
+	var client = redis.NewClient(&redis.Options{
 		Addr:            rc.Addrs[0],
 		Password:        pass,
 		DB:              rc.DB,
@@ -122,7 +122,7 @@ func newRedisSentinel(rc RedisConf) *Redis {
 	if utils.IsBlank(masterName) {
 		masterName = rc.MasterName
 	}
-	client := red.NewFailoverClient(&red.FailoverOptions{
+	client := redis.NewFailoverClient(&redis.FailoverOptions{
 		MasterName:       masterName,
 		SentinelAddrs:    rc.Addrs,
 		RouteByLatency:   true,
@@ -150,7 +150,7 @@ func newRedisCluster(rc RedisConf) *Redis {
 	if utils.IsBlank(pass) {
 		pass = rc.Pass
 	}
-	client := red.NewClusterClient(&red.ClusterOptions{
+	client := redis.NewClusterClient(&redis.ClusterOptions{
 		//集群节点地址，理论上只要填一个可用的节点客户端就可以自动获取到集群的所有节点信息。但是最好多填一些节点以增加容灾能力，因为只填一个节点的话，如果这个节点出现了异常情况，则Go应用程序在启动过程中无法获取到集群信息。
 		Addrs:           rc.Addrs,
 		ReadOnly:        true, // 置为true则允许在从节点上执行只含读操作的命令
@@ -169,7 +169,7 @@ func newRedisCluster(rc RedisConf) *Redis {
 func newRedisWriteRead() *Redis {
 
 	redis := &Redis{
-		Write: red.NewClient(&red.Options{
+		Write: redis.NewClient(&redis.Options{
 			Addr:            fmt.Sprintf("%s:%s", os.Getenv("REDISWRITEHOST"), os.Getenv("REDISWRITEPORT")),
 			Username:        os.Getenv("REDIS_WRITE_USER"),
 			Password:        os.Getenv("REDIS_WRITE_PASSWORD"),
@@ -180,7 +180,7 @@ func newRedisWriteRead() *Redis {
 			MinRetryBackoff: 12 * time.Millisecond,
 			MaxRetryBackoff: 512 * time.Millisecond,
 		}),
-		Read: red.NewClient(&red.Options{
+		Read: redis.NewClient(&redis.Options{
 			Addr:            fmt.Sprintf("%s:%s", os.Getenv("REDIS_READ_HOST"), os.Getenv("REDIS_READ_PORT")),
 			Username:        os.Getenv("REDIS_READ_USER"),
 			Password:        os.Getenv("REDIS_READ_PASSWORD"),
@@ -193,4 +193,48 @@ func newRedisWriteRead() *Redis {
 		}),
 	}
 	return redis
+}
+
+func NewRedisSentinel(rc RedisConf) *redis.Client {
+	host := os.Getenv("REDIS_SENTINEL_HOST")
+	port := os.Getenv("REDIS_SENTINEL_PORT")
+	if utils.IsNotBlank(host) && utils.IsNotBlank(port) {
+		rc.Addrs = []string{fmt.Sprintf("%s:%s", host, port)}
+	}
+	username := os.Getenv("REDIS_USER_NAME")
+	if utils.IsBlank(username) {
+		username = rc.Username
+	}
+	pass := os.Getenv("REDIS_PASSWORD")
+	if utils.IsBlank(pass) {
+		pass = rc.Pass
+	}
+	sentineluser := os.Getenv("REDIS_SENTINEL_USER_NAME")
+	if utils.IsBlank(sentineluser) {
+		sentineluser = rc.Username
+	}
+	sentinelpass := os.Getenv("REDIS_SENTINEL_PASSWORD")
+	if utils.IsBlank(sentinelpass) {
+		sentinelpass = rc.Pass
+	}
+	masterName := os.Getenv("REDIS_MASTER_NAME")
+	if utils.IsBlank(masterName) {
+		masterName = rc.MasterName
+	}
+	client := redis.NewFailoverClient(&redis.FailoverOptions{
+		MasterName:       masterName,
+		SentinelAddrs:    rc.Addrs,
+		RouteByLatency:   true,
+		RouteRandomly:    true,
+		PoolSize:         rc.PoolSize,
+		MinIdleConns:     rc.MinIdleConns,
+		MaxRetries:       rc.MaxRetries,
+		Password:         pass,
+		Username:         username,
+		SentinelUsername: sentineluser,
+		SentinelPassword: sentinelpass,
+		MinRetryBackoff:  12 * time.Millisecond,
+		MaxRetryBackoff:  512 * time.Millisecond,
+	})
+	return client
 }

@@ -1,9 +1,9 @@
-package redis
+package redis_tool
 
 import (
 	"context"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/idx"
-	red "github.com/go-redis/redis/v8"
+	"github.com/go-redis/redis/v8"
 	"log"
 	"sync/atomic"
 	"time"
@@ -34,12 +34,12 @@ type RedisLock struct {
 	key      string        // 锁key
 	value    string        // 锁的值，随机数
 	seconds  uint32        // 锁过期时间,单位秒，防止死锁
-	client   red.Cmdable   // 锁客户端，暂时只有redis
+	client   redis.Cmdable // 锁客户端，暂时只有redis
 	unlockCh chan struct{} // 解锁通知通道
 }
 
 // NewRedisLock returns a RedisLock.
-func NewRedisLock(client red.Cmdable, key string) *RedisLock {
+func NewRedisLock(client redis.Cmdable, key string) *RedisLock {
 	d := &RedisLock{
 		client: client,
 		key:    key,
@@ -50,7 +50,7 @@ func NewRedisLock(client red.Cmdable, key string) *RedisLock {
 	return d
 }
 
-func NewAutoRedisLock(client red.Cmdable, key string, value string) *RedisLock {
+func NewAutoRedisLock(client redis.Cmdable, key string, value string) *RedisLock {
 	d := &RedisLock{
 		client: client,
 		key:    key,
@@ -67,8 +67,8 @@ func Lock(ctx context.Context, key, value string) (bool, error) {
 
 func LockCtx(ctx context.Context, key, value string, seconds int) (bool, error) {
 	resp, err := rl.Write.Eval(ctx, luaLock, []string{key}, value, seconds).Result()
-	if err == red.Nil || resp == nil {
-		log.Printf("error on acquiring lock err == red.Nil || resp == nil for %s, %s", key, err.Error())
+	if err == redis.Nil || resp == nil {
+		log.Printf("error on acquiring lock err == redis.Nil || resp == nil for %s, %s", key, err.Error())
 		return false, err
 	} else if err != nil {
 		log.Printf("error on acquiring err != nil lock for %s, %s", key, err.Error())
@@ -106,8 +106,8 @@ func (rl *RedisLock) LockCtx(ctx context.Context) (bool, error) {
 		seconds = expireSeconds
 	}
 	resp, err := rl.client.Eval(ctx, luaLock, []string{rl.key}, rl.value, seconds).Result()
-	if err == red.Nil || resp == nil {
-		log.Printf("error on acquiring lock err == red.Nil || resp == nil for %s, %s", rl.key, err.Error())
+	if err == redis.Nil || resp == nil {
+		log.Printf("error on acquiring lock err == redis.Nil || resp == nil for %s, %s", rl.key, err.Error())
 		return false, err
 	} else if err != nil {
 		log.Printf("error on acquiring err != nil  lock for %s, %s", rl.key, err.Error())
