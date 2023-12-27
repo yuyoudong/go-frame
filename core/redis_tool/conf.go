@@ -225,8 +225,6 @@ func NewRedisSentinelAuto() *redis.Client {
 	client := redis.NewFailoverClient(&redis.FailoverOptions{
 		MasterName:       masterName,
 		SentinelAddrs:    rc.Addrs,
-		RouteByLatency:   true,
-		RouteRandomly:    true,
 		PoolSize:         rc.PoolSize,
 		MinIdleConns:     rc.MinIdleConns,
 		MaxRetries:       rc.MaxRetries,
