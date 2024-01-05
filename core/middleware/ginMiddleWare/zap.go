@@ -19,6 +19,9 @@ type Config struct {
     UTC        bool
     SkipPaths  []string
     TraceID    bool // optionally log Open Telemetry TraceID
+
+    // If true, log without request/response body.
+    DisableBody bool
 }
 
 
@@ -46,6 +49,18 @@ func GinZapWithConfig(w logx.Writer ,conf *Config) gin.HandlerFunc {
     return func(c *gin.Context){
 
             start := time.Now()
+
+            // To record request body
+            var crc *cachedReadCloser
+            // To record response body
+            var crw *cachedResponseWriter
+            if !conf.DisableBody {
+                crc = NewCachedReadCloser(c.Request.Body)
+                crw = NewCachedResponseWriter(c.Writer)
+
+                c.Request.Body = crc
+                c.Writer = crw
+            }
 
             path := c.Request.URL.Path
             query := c.Request.URL.RawQuery
@@ -81,6 +96,9 @@ func GinZapWithConfig(w logx.Writer ,conf *Config) gin.HandlerFunc {
                 }
                 if conf.TraceID {
                     fields = append(fields, logx.Field("traceID", trace.SpanFromContext(c.Request.Context()).SpanContext().TraceID().String()))
+                }
+                if !conf.DisableBody {
+                    fields = append(fields, logx.Field("request-body", &crc.Cache), logx.Field("response-body", &crw.Cache))
                 }
                 w.Info(path, fields...)
              }
