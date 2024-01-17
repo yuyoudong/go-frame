@@ -16,6 +16,7 @@ import (
 	spanLog "devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/span/log"
 	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/span/open_standard"
 	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/span/runtime"
+	"go.uber.org/zap/zapcore"
 )
 
 type logObject struct {
@@ -290,10 +291,11 @@ func Flush() {
 }
 
 func doInfo(ctx context.Context, msg string, fields ...zapx.Field) {
+	arLogMsg := fieldsToArLogMsg(fields, msg)
 	if ctx != nil {
-		logObj.ar_logger.Info(msg, field.WithContext(ctx))
+		logObj.ar_logger.Info(arLogMsg, field.WithContext(ctx))
 	} else {
-		logObj.ar_logger.Info(msg)
+		logObj.ar_logger.Info(arLogMsg)
 	}
 	zapx.Info(msg, fields...)
 }
@@ -330,10 +332,11 @@ func doDebugw(ctx context.Context, msg string, keysAndValues ...interface{}) {
 }
 
 func doDebug(ctx context.Context, msg string, fields ...zapx.Field) {
+	arLogMsg := fieldsToArLogMsg(fields, msg)
 	if ctx != nil {
-		logObj.ar_logger.Debug(msg, field.WithContext(ctx))
+		logObj.ar_logger.Debug(arLogMsg, field.WithContext(ctx))
 	} else {
-		logObj.ar_logger.Debug(msg)
+		logObj.ar_logger.Debug(arLogMsg)
 	}
 	zapx.Debug(msg, fields...)
 }
@@ -348,10 +351,11 @@ func doDebugf(ctx context.Context, format string, v ...interface{}) {
 }
 
 func doWarn(ctx context.Context, msg string, fields ...zapx.Field) {
+	arLogMsg := fieldsToArLogMsg(fields, msg)
 	if ctx != nil {
-		logObj.ar_logger.Warn(msg, field.WithContext(ctx))
+		logObj.ar_logger.Warn(arLogMsg, field.WithContext(ctx))
 	} else {
-		logObj.ar_logger.Warn(msg)
+		logObj.ar_logger.Warn(arLogMsg)
 	}
 	zapx.Warn(msg, fields...)
 }
@@ -377,12 +381,29 @@ func doWarnw(ctx context.Context, msg string, keysAndValues ...interface{}) {
 }
 
 func doError(ctx context.Context, msg string, fields ...zapx.Field) {
+	arLogMsg := fieldsToArLogMsg(fields, msg)
 	if ctx != nil {
-		logObj.ar_logger.Error(msg, field.WithContext(ctx))
+		logObj.ar_logger.Error(arLogMsg, field.WithContext(ctx))
 	} else {
-		logObj.ar_logger.Error(msg)
+		logObj.ar_logger.Error(arLogMsg)
 	}
 	zapx.Error(msg, fields...)
+}
+
+func fieldsToArLogMsg(fields []zapcore.Field, msg string) (result string) {
+	result = msg
+	if len(fields) == 0 {
+		return
+	}
+	enc := zapcore.NewConsoleEncoder(zapcore.EncoderConfig{})
+	ent := zapcore.Entry{}
+	buf, err := enc.EncodeEntry(ent, fields)
+
+	if err == nil {
+		defer buf.Free()
+		result = result + fmt.Sprint(string(buf.Bytes()))
+	}
+	return
 }
 
 func doErrorf(ctx context.Context, format string, v ...interface{}) {
@@ -406,10 +427,11 @@ func doErrorw(ctx context.Context, msg string, keysAndValues ...interface{}) {
 }
 
 func doPanic(ctx context.Context, msg string, fields ...zapx.Field) {
+	arLogMsg := fieldsToArLogMsg(fields, msg)
 	if ctx != nil {
-		logObj.ar_logger.Error(msg, field.WithContext(ctx))
+		logObj.ar_logger.Error(arLogMsg, field.WithContext(ctx))
 	} else {
-		logObj.ar_logger.Error(msg)
+		logObj.ar_logger.Error(arLogMsg)
 	}
 	zapx.Panic(msg, fields...)
 }
@@ -435,10 +457,11 @@ func doPanicw(ctx context.Context, msg string, keysAndValues ...interface{}) {
 }
 
 func doFatal(ctx context.Context, msg string, fields ...zapx.Field) {
+	arLogMsg := fieldsToArLogMsg(fields, msg)
 	if ctx != nil {
-		logObj.ar_logger.Fatal(msg, field.WithContext(ctx))
+		logObj.ar_logger.Fatal(arLogMsg, field.WithContext(ctx))
 	} else {
-		logObj.ar_logger.Fatal(msg)
+		logObj.ar_logger.Fatal(arLogMsg)
 	}
 	zapx.Fatal(msg, fields...)
 }
