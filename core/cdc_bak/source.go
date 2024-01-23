@@ -41,7 +41,7 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 		//publisherMap := make(map[string]*kafka.Publisher, len(config.Sources))
 		publisher, err := kafka.NewPublisher(
 			kafka.PublisherConfig{
-				Brokers:   config.Brokers,
+				Broker:    config.Broker,
 				Username:  config.KafkaUser,
 				Password:  config.KafkaPassword,
 				Marshaler: kafka.DefaultMarshaler{},

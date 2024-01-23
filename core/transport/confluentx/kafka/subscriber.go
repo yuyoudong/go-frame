@@ -55,7 +55,7 @@ func (c *SubscriberConfig) setDefaults() {
 }
 
 func (c SubscriberConfig) Validate() error {
-	if len(c.Brokers) == 0 {
+	if len(c.Broker) == 0 {
 		return errors.New("missing brokers")
 	}
 	if c.Unmarshaler == nil {
@@ -158,7 +158,7 @@ func (s *Subscriber) consumeMessages(ctx context.Context, topic string, output c
 
 	// Start with a consumer
 	c, err := kafka.NewConsumer(&kafka.ConfigMap{
-		"bootstrap.servers": s.config.Brokers,
+		"bootstrap.servers": s.config.Broker,
 		"group.id":          s.config.ConsumerGroup,
 		"auto.offset.reset": "earliest",
 	})

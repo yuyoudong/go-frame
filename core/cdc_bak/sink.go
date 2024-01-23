@@ -12,7 +12,7 @@ type Sink struct {
 
 func InitSink(config *SinkConf) (s *Sink, err error) {
 	subscriber, err := kafka.NewSubscriber(kafka.SubscriberConfig{
-		Brokers:       config.Brokers,
+		Broker:        config.Broker,
 		Unmarshaler:   kafka.DefaultMarshaler{},
 		ConsumerGroup: config.ConsumerGroup,
 	})

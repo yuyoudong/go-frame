@@ -10,7 +10,7 @@ import (
 // SourceConf 生产者服务配置
 type SourceConf struct {
 	// DBOptions     *options.DBOptions
-	Brokers       []string        // kafka 实例地址
+	Broker        string          // kafka 实例地址
 	KafkaUser     string          // 用户名
 	KafkaPassword string          // 密码
 	ClientID      string          // 客户端id
@@ -60,10 +60,10 @@ type Task struct {
 
 // SinkConf 消费者服务配置
 type SinkConf struct {
-	Brokers       []string // kafka 实例地址
-	KafkaUser     string   // 用户名
-	KafkaPassword string   // 密码
-	ConsumerGroup string   // 指定消费者组id
+	Broker        string // kafka 实例地址
+	KafkaUser     string // 用户名
+	KafkaPassword string // 密码
+	ConsumerGroup string // 指定消费者组id
 }
 
 // HandlerFunc 自定义handler

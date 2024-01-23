@@ -41,12 +41,12 @@ func NewPublisher(config PublisherConfig) (*Publisher, error) {
 
 func (c *PublisherConfig) setDefaults() {
 	if c.OverwriteKafkaConfig == nil {
-		c.OverwriteKafkaConfig = DefaultConfluentPublisherConfig(c.Brokers, c.Username, c.Password)
+		c.OverwriteKafkaConfig = DefaultConfluentPublisherConfig(c.Broker, c.Username, c.Password)
 	}
 }
 
 func (c PublisherConfig) Validate() error {
-	if len(c.Brokers) == 0 {
+	if len(c.Broker) == 0 {
 		return errors.New("missing brokers")
 	}
 	if c.Marshaler == nil {
@@ -56,16 +56,15 @@ func (c PublisherConfig) Validate() error {
 	return nil
 }
 
-func DefaultConfluentPublisherConfig(brokers []string, username, password string) *kafka.ConfigMap {
+func DefaultConfluentPublisherConfig(broker string, username, password string) *kafka.ConfigMap {
 	config := kafka.ConfigMap{
-		"bootstrap.servers":         brokers,
-		"client.id":                 "go.frame.publisher",
-		"metadata.retry.backoff.ms": 2000,
-		"api.version.request":       true,
-		"enable.idempotence":        true,
-		"retries":                   10,
-		"socket.keepalive.enable":   true,
-		"acks":                      "all",
+		"bootstrap.servers":       broker,
+		"client.id":               "go.frame.publisher",
+		"api.version.request":     true,
+		"enable.idempotence":      true,
+		"retries":                 10,
+		"socket.keepalive.enable": true,
+		"acks":                    "all",
 	}
 
 	// SASL

@@ -11,8 +11,8 @@ const (
 )
 
 type PublisherConfig struct {
-	// Kafka brokers list.
-	Brokers []string
+	// Kafka broker
+	Broker string
 
 	// Marshaler is used to marshal messages from Watermill format into Kafka format.
 	Marshaler Marshaler
@@ -32,8 +32,8 @@ type PublisherConfig struct {
 }
 
 type SubscriberConfig struct {
-	// Kafka brokers list.
-	Brokers []string
+	// Kafka broker.
+	Broker string
 
 	// Unmarshaler is used to unmarshal messages from Kafka format into Watermill format.
 	Unmarshaler Unmarshaler
