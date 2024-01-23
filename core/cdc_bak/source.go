@@ -19,8 +19,9 @@ import (
 // 第一个占位符是库名，第二个占位符是表名
 const topicTemplate = `af.cdc.%s.%s`
 
+var sourceOnce sync.Once
+
 type Source struct {
-	once   sync.Once
 	cronWg sync.WaitGroup
 
 	publisher *kafka.Publisher
@@ -33,11 +34,10 @@ type Source struct {
 
 func InitSource(config *SourceConf) (s *Source, err error) {
 	source := &Source{
-		once:   sync.Once{},
 		cronWg: sync.WaitGroup{},
 		cron:   cron.New(),
 	}
-	source.once.Do(func() {
+	sourceOnce.Do(func() {
 		//publisherMap := make(map[string]*kafka.Publisher, len(config.Sources))
 		publisher, err := kafka.NewPublisher(
 			kafka.PublisherConfig{
