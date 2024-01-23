@@ -424,7 +424,7 @@ func (s *Source) queryTask(topic string) (tasks []*Task, err error) {
 
 	for rows.Next() {
 		var task *Task
-		if err := rows.Scan(&task.Database, &task.Table, &task.Columns, &task.Topic, &task.GroupId, &task.Id, &task.UpdatedAt); err != nil {
+		if err = rows.Scan(&task.Database, &task.Table, &task.Columns, &task.Topic, &task.GroupId, &task.Id, &task.UpdatedAt); err != nil {
 			log.Printf("failed to scan result to task, err info: %s\n", err.Error())
 			return
 		}
