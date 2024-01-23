@@ -65,6 +65,7 @@ func DefaultConfluentPublisherConfig(broker string, username, password string) *
 		"retries":                 10,
 		"socket.keepalive.enable": true,
 		"acks":                    "all",
+		"security.protocol":       "sasl_plaintext",
 	}
 
 	// SASL
