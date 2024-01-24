@@ -2,18 +2,21 @@ package cdc_bak
 
 import (
 	"database/sql"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	"encoding/json"
 	"fmt"
+	"log"
+	"reflect"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	"github.com/go-redsync/redsync/v4"
 	"github.com/go-redsync/redsync/v4/redis/goredis/v9"
 	"github.com/google/uuid"
 	goredislib "github.com/redis/go-redis/v9"
 	"github.com/robfig/cron"
-	"log"
-	"reflect"
-	"sync"
-	"time"
 )
 
 // 第一个占位符是库名，第二个占位符是表名
@@ -30,6 +33,9 @@ type Source struct {
 	rs        *redsync.Redsync
 
 	cronMap map[string]*CornConf
+
+	commonDatabase string
+	commonSchema   string
 }
 
 func InitSource(config *SourceConf) (s *Source, err error) {
@@ -37,29 +43,32 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 		cronWg: sync.WaitGroup{},
 		cron:   cron.New(),
 	}
-	sourceOnce.Do(func() {
-		//publisherMap := make(map[string]*kafka.Publisher, len(config.Sources))
-		publisher, err := kafka.NewPublisher(
-			kafka.PublisherConfig{
-				Broker:    config.Broker,
-				Username:  config.KafkaUser,
-				Password:  config.KafkaPassword,
-				Marshaler: kafka.DefaultMarshaler{},
-			},
-		)
-		if err != nil {
-			log.Printf("failed to create publisher, err info: %v", err.Error())
-			return
-		}
-		source.publisher = publisher
+	//sourceOnce.Do(func() {
+	//publisherMap := make(map[string]*kafka.Publisher, len(config.Sources))
+	publisher, err := kafka.NewPublisher(
+		kafka.PublisherConfig{
+			Broker:    config.Broker,
+			Username:  config.KafkaUser,
+			Password:  config.KafkaPassword,
+			Marshaler: kafka.DefaultMarshaler{},
+		},
+	)
+	if err != nil {
+		log.Printf("failed to create publisher, err info: %v", err.Error())
+		return
+	}
+	source.publisher = publisher
 
-		cronMap := make(map[string]*CornConf)
-		for _, source := range config.Sources.Source {
-			key := fmt.Sprintf(topicTemplate, config.Sources.DB, source.Table)
-			cronMap[key] = source
-		}
-		s.cronMap = cronMap
-	})
+	cronMap := make(map[string]*CornConf)
+	for _, conf := range config.Sources.Source {
+		key := fmt.Sprintf(topicTemplate, config.Sources.DB, conf.Table)
+		cronMap[key] = conf
+	}
+	source.cronMap = cronMap
+	//})
+
+	source.commonDatabase = config.Sources.DB
+	source.commonSchema = config.Sources.Schema
 
 	client := goredislib.NewClient(&goredislib.Options{
 		Addr:     config.RedisConfig.Host,
@@ -86,7 +95,8 @@ func (s *Source) Start() {
 	for topic := range s.cronMap {
 		log.Printf("listen topic [%s] started...\n", topic)
 		t := topic
-		database := "database"
+		database := s.commonDatabase
+		schema := s.commonSchema
 		table := s.cronMap[topic].Table
 		column := s.cronMap[topic].Column
 		go func() {
@@ -95,7 +105,7 @@ func (s *Source) Start() {
 				// 监听 group id 数量
 				newGroupIds := s.listenTopicGroupIds(t)
 				if len(newGroupIds) > 0 {
-					s.doFullSync(database, table, column, t, newGroupIds)
+					s.doFullSync(database, schema, table, column, t, newGroupIds)
 				}
 				// 同步完成，或者无需同步，休眠30秒启动下一轮
 				time.Sleep(30 * time.Second)
@@ -108,8 +118,8 @@ func (s *Source) Start() {
 }
 
 // doFullSync 发起全量同步
-func (s *Source) doFullSync(database, table, column, topic string, newGroupIds []string) {
-	// TODO 将新增的topic写入cdc_task，发起全量同步
+func (s *Source) doFullSync(database, schema, table, column, topic string, newGroupIds []string) {
+	// 将新增的topic写入cdc_task，发起全量同步
 	mutex := s.rs.NewMutex(topic)
 	var lockErr error
 	lockErr = mutex.Lock()
@@ -121,9 +131,22 @@ func (s *Source) doFullSync(database, table, column, topic string, newGroupIds [
 	}
 
 	rowData := make([]map[string]interface{}, 0)
-	source, err := s.db.Query("SELECT * FROM ?;", table)
+	newColumn := column
+	if !strings.Contains(newColumn, "id") {
+		newColumn = newColumn + ", id"
+	}
+	if !strings.Contains(newColumn, "updated_at") {
+		newColumn = newColumn + ", updated_at"
+	}
+	query := "SELECT %s FROM %s;"
+	stmt, err := s.db.Prepare(fmt.Sprintf(query, newColumn, table))
 	if err != nil {
-		log.Printf("failed to query cron cdc_task, topic: %s, err info: %s", topic, err.Error())
+		log.Printf("failed to open stmt, err info: %v", err.Error())
+		return
+	}
+	source, err := stmt.Query()
+	if err != nil {
+		log.Printf("failed to query cron cdc_task, topic: %s, table: %s, err info: %s", topic, table, err.Error())
 		return
 	}
 	defer source.Close()
@@ -145,9 +168,12 @@ func (s *Source) doFullSync(database, table, column, topic string, newGroupIds [
 			colValue := reflect.ValueOf(col).Elem().Interface()
 			colType := columnTypes[i].DatabaseTypeName()
 			fmt.Printf("columns[%v]: %v, colType: %s, colValue: %s\n", i, columns[i], colType, colValue)
+			if !strings.Contains(column, columns[i]) {
+				continue
+			}
 			switch colType {
 			case "INT", "BIGINT":
-				if v, ok := colValue.(int); ok {
+				if v, ok := colValue.(int64); ok {
 					row[columns[i]] = v
 				}
 			case "VARCHAR", "CHAR":
@@ -172,9 +198,9 @@ func (s *Source) doFullSync(database, table, column, topic string, newGroupIds [
 	var id string
 	var updatedAt time.Time
 	if v, ok := latestRecord["id"]; ok {
-		id = v.(string)
+		id = strconv.Itoa(int(v.(int64)))
 	}
-	if v, ok := latestRecord["updatedAt"]; ok {
+	if v, ok := latestRecord["updated_at"]; ok {
 		updatedAt = v.(time.Time)
 	}
 	// s.updateTask(topic, column, id , updatedAt)
@@ -196,17 +222,19 @@ func (s *Source) doFullSync(database, table, column, topic string, newGroupIds [
 		return
 	}
 	if err := s.createTask(tx, tasks); err != nil {
+		taskStr, _ := json.Marshal(tasks)
+		log.Printf("failed to createTask,tasks: %s, err info: %s\n", string(taskStr), err.Error())
 		tx.Rollback()
 		return
 	}
 
-	syncMessages := make([]*SyncMessage, 0, len(rowData))
+	syncMessages := make([]*SyncMessage, len(rowData), len(rowData))
 	for i, data := range rowData {
 		syncMessages[i] = &SyncMessage{
 			GroupIds:  newGroupIds,
 			Data:      data,
 			DB:        database,
-			Schema:    "",
+			Schema:    schema,
 			Table:     table,
 			Operation: "c",
 			TimeStamp: time.Now().UnixMilli(),
@@ -304,7 +332,9 @@ func (s *Source) dispatchCron() {
 
 				// 查询源数据表
 				// 1.select * from source ... -> 多条记录
-				countRows, err := s.db.Query("SELECT COUNT(*) FROM ? WHERE ((updated_at = ? AND id > ?) OR updated_at > ?) AND updated_at < ? ORDER BY updated_at, id ASC", c.Table, updatedAt, id, updatedAt, updatedAt)
+				query := "SELECT COUNT(*) FROM %s WHERE ((updated_at = ? AND id > ?) OR updated_at > ?) AND updated_at < ? ORDER BY updated_at, id ASC"
+				sql := fmt.Sprintf(query, c.Table)
+				countRows, err := s.db.Query(sql, updatedAt, id, updatedAt, time.Now())
 				if err != nil {
 					log.Printf("failed to query db, err info: %v\n", err.Error())
 					return
@@ -331,25 +361,53 @@ func (s *Source) dispatchCron() {
 				}
 				defer mutex.Unlock()
 
-				rowData := s.querySourceTable(c.Table, topic, id, updatedAt)
+				rowData := s.querySourceTable(c.Table, c.Column, topic, id, updatedAt)
+				log.Printf("row data: %d\n", len(rowData))
 
-				// TODO 更新task表，发送消息到队列
-				syncMessages := make([]*SyncMessage, 0, len(rowData))
+				// cdc_task 表中所有的 group id
+				groupIds := make([]string, 0, len(tasks))
+				for _, task := range tasks {
+					groupIds = append(groupIds, task.GroupId)
+				}
+				log.Printf("topic: [%s], groupIds: %s, columns: [%s] need to do incr sync\n", topic, groupIds, c.Column)
+
+				// 更新task表，发送消息到队列
+				syncMessages := make([]*SyncMessage, len(rowData), len(rowData))
 				for i, data := range rowData {
 					syncMessages[i] = &SyncMessage{
-						GroupIds:  nil,
+						GroupIds:  groupIds,
 						Data:      data,
-						DB:        "",
-						Schema:    "",
-						Table:     "",
-						Operation: "",
-						TimeStamp: 0,
+						DB:        s.commonDatabase,
+						Schema:    s.commonSchema,
+						Table:     c.Table,
+						Operation: "u", // TODO 判断操作类型c u d
+						TimeStamp: time.Now().UnixMilli(),
 					}
 				}
-				if err := s.packAndPublishMsg(topic, syncMessages...); err != nil {
-					log.Printf("s.packAndProduceMsg failed, topic [%s], err info: %s", topic, err.Error())
+
+				tx, err := s.db.Begin()
+				if err != nil {
+					log.Println("failed to begin tx, err info: ", err.Error())
 					return
 				}
+
+				latestRecord := rowData[len(rowData)-1]
+				latestUpdated := latestRecord["updated_at"].(time.Time)
+
+				// 这里要更新的updatedAt应该是从row data里面查出来的最大的记录
+				if err := s.updateTask(tx, topic, groupIds, id, latestUpdated); err != nil {
+					log.Printf("failed to update task, topic [%s], err info: %s\n", topic, err.Error())
+					tx.Rollback()
+					return
+				}
+
+				if err := s.packAndPublishMsg(topic, syncMessages...); err != nil {
+					log.Printf("s.packAndProduceMsg failed, topic [%s], err info: %s", topic, err.Error())
+					tx.Rollback()
+					return
+				}
+				tx.Commit()
+				log.Printf("topic: [%s], groupIds: %s, columns [%s] do incr sync finished, updated  to id %s, updated_at: %s\n", topic, groupIds, c.Column, id, updatedAt)
 
 			}); err != nil {
 				log.Printf("failed to add cron, err info: %s", err.Error())
@@ -362,10 +420,21 @@ func (s *Source) dispatchCron() {
 }
 
 // querySourceTable 查询源数据表
-func (s *Source) querySourceTable(table, topic, id string, updatedAt time.Time) (rowData []map[string]interface{}) {
+func (s *Source) querySourceTable(table, column, topic, id string, updatedAt time.Time) (rowData []map[string]interface{}) {
 	rowData = make([]map[string]interface{}, 0)
 
-	source, err := s.db.Query("SELECT * FROM ? WHERE ((updated_at = ? AND id > ?) OR updated_at > ?) AND updated_at < ? ORDER BY updated_at, id ASC", table, updatedAt, id, updatedAt, updatedAt)
+	// 确保查询的列中包括 id updated_at
+	newColumn := column
+	if !strings.Contains(newColumn, "id") {
+		newColumn = newColumn + ", id"
+	}
+	if !strings.Contains(newColumn, "updated_at") {
+		newColumn = newColumn + ", updated_at"
+	}
+
+	query := "SELECT %s FROM %s WHERE ((updated_at = ? AND id > ?) OR updated_at > ?) AND updated_at < ? ORDER BY updated_at, id ASC"
+	sql := fmt.Sprintf(query, newColumn, table)
+	source, err := s.db.Query(sql, updatedAt, id, updatedAt, time.Now())
 	if err != nil {
 		log.Printf("failed to query cron cdc_task, topic: %s, err info: %s", topic, err.Error())
 		return
@@ -390,9 +459,12 @@ func (s *Source) querySourceTable(table, topic, id string, updatedAt time.Time) 
 			colValue := reflect.ValueOf(col).Elem().Interface()
 			colType := columnTypes[i].DatabaseTypeName()
 			fmt.Printf("columns[%v]: %v, colType: %s, colValue: %s\n", i, columns[i], colType, colValue)
+			if !strings.Contains(column, columns[i]) {
+				continue
+			}
 			switch colType {
 			case "INT", "BIGINT":
-				if v, ok := colValue.(int); ok {
+				if v, ok := colValue.(int64); ok {
 					row[columns[i]] = v
 				}
 			case "VARCHAR", "CHAR":
@@ -415,30 +487,51 @@ func (s *Source) querySourceTable(table, topic, id string, updatedAt time.Time) 
 // queryTask 查询任务表
 func (s *Source) queryTask(topic string) (tasks []*Task, err error) {
 	tasks = make([]*Task, 0)
-	rows, err := s.db.Query("SELECT `group_id`, `id`, `updated_at` FROM cdc_task WHERE `topic` = ? ORDER BY `id` desc `updated_at` desc limit 1;", topic)
+	rows, err := s.db.Query("SELECT * FROM cdc_task WHERE `topic` = ? ORDER BY `id` desc, `updated_at` desc limit 1;", topic)
 	if err != nil {
-		log.Printf("failed to query cron cdc_task, topic: %s, err info: %s", "topic", err.Error())
+		log.Printf("failed to query cron cdc_task, topic: %s, err info: %s", topic, err.Error())
 		return
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var task *Task
+		var task = &Task{}
 		if err = rows.Scan(&task.Database, &task.Table, &task.Columns, &task.Topic, &task.GroupId, &task.Id, &task.UpdatedAt); err != nil {
 			log.Printf("failed to scan result to task, err info: %s\n", err.Error())
 			return
 		}
+		log.Printf("task query result: %s", task)
 		tasks = append(tasks, task)
 	}
 	return
 }
 
-func (s *Source) updateTask(topic string) {
+func (s *Source) updateTask(tx *sql.Tx, topic string, groupIds []string, id string, updatedAt time.Time) error {
+	// database/sql 不支持预编译 in ?，需要做一次拼接转换
+	placeholders := strings.Repeat("?, ", len(groupIds)-1) + "?"
 
+	sql := "UPDATE cdc_task SET id = ?, updated_at = ? WHERE topic = ? AND group_id IN (%s);"
+	stmt, err := tx.Prepare(fmt.Sprintf(sql, placeholders))
+	if err != nil {
+		return err
+	}
+
+	// 转化参数
+	args := []interface{}{id, updatedAt, topic}
+	for _, v := range groupIds {
+		args = append(args, v)
+	}
+	log.Println("stmt.Exec args: ", args)
+
+	if _, err = stmt.Exec(args...); err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func (s *Source) packAndPublishMsg(topic string, messages ...*SyncMessage) error {
-	msgs := make([]*kafka.Message, 0, len(messages))
+	msgs := make([]*kafka.Message, len(messages), len(messages))
 	for i, message := range messages {
 		bytes, _ := json.Marshal(message)
 		msgs[i] = &kafka.Message{
