@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/pkg/errors"
 	"log"
 	"reflect"
 	"strconv"
@@ -32,7 +33,7 @@ type Source struct {
 	cron      *cron.Cron
 	rs        *redsync.Redsync
 
-	cronMap map[string]*CornConf
+	cronMap map[string]*CronConf
 
 	commonDatabase string
 	commonSchema   string
@@ -59,12 +60,10 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	}
 	source.publisher = publisher
 
-	cronMap := make(map[string]*CornConf)
-	for _, conf := range config.Sources.Source {
-		key := fmt.Sprintf(topicTemplate, config.Sources.DB, conf.Table)
-		cronMap[key] = conf
+	err = source.initCronMap(config)
+	if err != nil {
+		return
 	}
-	source.cronMap = cronMap
 	//})
 
 	source.commonDatabase = config.Sources.DB
@@ -89,6 +88,22 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	source.db = db
 
 	return source, nil
+}
+
+func (s *Source) initCronMap(config *SourceConf) error {
+	cronMap := make(map[string]*CronConf)
+	for _, conf := range config.Sources.Source {
+		if len(conf.Table) == 0 || len(conf.Column) == 0 {
+			return errors.New("init cron map failed, empty table name or column.")
+		}
+		key := fmt.Sprintf(topicTemplate, config.Sources.DB, conf.Table)
+		if _, ok := cronMap[key]; ok {
+			return errors.New("init cron map failed, duplicated table name.")
+		}
+		cronMap[key] = conf
+	}
+	s.cronMap = cronMap
+	return nil
 }
 
 func (s *Source) Start() {

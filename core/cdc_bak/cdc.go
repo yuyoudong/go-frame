@@ -23,11 +23,11 @@ type SourceConf struct {
 		Password string      `json:"password"` // 密码
 		DB       string      `json:"db"`       // 库名称
 		Schema   string      `json:"schema"`   // schema
-		Source   []*CornConf `json:"source"`   // 数据源、定时任务配置
+		Source   []*CronConf `json:"source"`   // 数据源、定时任务配置
 	}
 }
 
-type CornConf struct {
+type CronConf struct {
 	Expression string `json:"expression"` // corn表达式
 
 	Table               string `json:"table"`                 // 表名称
