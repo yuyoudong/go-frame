@@ -18,7 +18,6 @@ type SourceConf struct {
 	Sources       struct {
 		Type     string      `json:"type"`     // 数据库类型
 		Host     string      `json:"host"`     // 数据库地址
-		Port     int         `json:"port"`     // 数据库端口
 		Username string      `json:"username"` // 用户名
 		Password string      `json:"password"` // 密码
 		DB       string      `json:"db"`       // 库名称

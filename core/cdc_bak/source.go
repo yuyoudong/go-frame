@@ -79,8 +79,8 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	// lock.
 	source.rs = redsync.New(pool)
 
-	dsn := "%s:%s@tcp(%s:%v)/%s?charset=utf8mb4&parseTime=true&loc=Local"
-	db, err := sql.Open("mysql", fmt.Sprintf(dsn, config.Sources.Username, config.Sources.Password, config.Sources.Host, config.Sources.Port, config.Sources.DB))
+	dsn := "%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=true&loc=Local"
+	db, err := sql.Open("mysql", fmt.Sprintf(dsn, config.Sources.Username, config.Sources.Password, config.Sources.Host, config.Sources.DB))
 	if err != nil {
 		log.Printf("failed to open db, err info: %v", err.Error())
 		return
