@@ -2,15 +2,15 @@ package kafka
 
 import (
 	"context"
-	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
+	kafkac "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/pkg/errors"
 	"log"
 )
 
 type Publisher struct {
 	config   PublisherConfig
-	producer *kafka.Producer
-	admin    *kafka.AdminClient
+	producer *kafkac.Producer
+	admin    *kafkac.AdminClient
 	closed   bool
 }
 
@@ -22,12 +22,12 @@ func NewPublisher(config PublisherConfig) (*Publisher, error) {
 		return nil, err
 	}
 
-	producer, err := kafka.NewProducer(config.OverwriteKafkaConfig)
+	producer, err := kafkac.NewProducer(config.OverwriteKafkaConfig)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot create Kafka producer")
 	}
 
-	admin, err := kafka.NewAdminClientFromProducer(producer)
+	admin, err := kafkac.NewAdminClientFromProducer(producer)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot create Kafka admin")
 	}
@@ -56,8 +56,8 @@ func (c PublisherConfig) Validate() error {
 	return nil
 }
 
-func DefaultConfluentPublisherConfig(broker string, username, password string) *kafka.ConfigMap {
-	config := kafka.ConfigMap{
+func DefaultConfluentPublisherConfig(broker string, username, password string) *kafkac.ConfigMap {
+	config := kafkac.ConfigMap{
 		"bootstrap.servers":       broker,
 		"client.id":               "go.frame.publisher",
 		"api.version.request":     true,
@@ -97,9 +97,9 @@ func (p *Publisher) Publish(topic string, msgs ...*Message) error {
 			return errors.Wrapf(err, "cannot marshal message %s", msg.UUID)
 		}
 
-		deliveryChan := make(chan kafka.Event)
-		err = p.producer.Produce(&kafka.Message{
-			TopicPartition: kafka.TopicPartition{Topic: &topic, Partition: kafka.PartitionAny},
+		deliveryChan := make(chan kafkac.Event)
+		err = p.producer.Produce(&kafkac.Message{
+			TopicPartition: kafkac.TopicPartition{Topic: &topic, Partition: kafkac.PartitionAny},
 			Value:          kafkaMsg.Value,
 		}, deliveryChan)
 
@@ -108,7 +108,7 @@ func (p *Publisher) Publish(topic string, msgs ...*Message) error {
 		}
 
 		e := <-deliveryChan
-		m := e.(*kafka.Message)
+		m := e.(*kafkac.Message)
 		if m.TopicPartition.Error != nil {
 			return errors.Wrapf(m.TopicPartition.Error, "cannot produce message %s", msg.UUID)
 		}
@@ -134,11 +134,11 @@ func (p *Publisher) ListTopicGroupIds(topic string) ([]string, error) {
 	}
 
 	for _, listing := range consumerGroups.Valid {
-		partitionParam := []kafka.TopicPartition{{Topic: &topic}}
-		groupsPartitions := make([]kafka.ConsumerGroupTopicPartitions, 0, 1)
+		partitionParam := []kafkac.TopicPartition{{Topic: &topic}}
+		groupsPartitions := make([]kafkac.ConsumerGroupTopicPartitions, 0, 1)
 
 		// groups = append(groups, listing.GroupID)
-		groupsPartitions = append(groupsPartitions, kafka.ConsumerGroupTopicPartitions{
+		groupsPartitions = append(groupsPartitions, kafkac.ConsumerGroupTopicPartitions{
 			Group:      listing.GroupID,
 			Partitions: partitionParam,
 		})
@@ -152,7 +152,7 @@ func (p *Publisher) ListTopicGroupIds(topic string) ([]string, error) {
 
 		for _, v := range result.ConsumerGroupsTopicPartitions {
 			for _, par := range v.Partitions {
-				if par.Offset != kafka.OffsetInvalid && *par.Topic == topic {
+				if par.Offset != kafkac.OffsetInvalid && *par.Topic == topic {
 					groupIds = append(groupIds, v.Group)
 				}
 			}
