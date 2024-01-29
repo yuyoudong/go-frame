@@ -35,6 +35,9 @@ type SubscriberConfig struct {
 	// Kafka broker.
 	Broker string
 
+	Username string
+	Password string
+
 	// Unmarshaler is used to unmarshal messages from Kafka format into Watermill format.
 	Unmarshaler Unmarshaler
 

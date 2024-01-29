@@ -44,7 +44,7 @@ const NoSleep time.Duration = -1
 
 func (c *SubscriberConfig) setDefaults() {
 	if c.OverwriteKafkaConfig == nil {
-		c.OverwriteKafkaConfig = DefaultConfluentSubscriberConfig()
+		c.OverwriteKafkaConfig = DefaultConfluentSubscriberConfig(c.Broker, c.Username, c.Password)
 	}
 	if c.NackResendSleep == 0 {
 		c.NackResendSleep = time.Millisecond * 100
@@ -65,17 +65,22 @@ func (c SubscriberConfig) Validate() error {
 	return nil
 }
 
-func DefaultConfluentSubscriberConfig() *kafka.ConfigMap {
-	config := &kafka.ConfigMap{
-		"bootstrap.servers":         "localhost:9092",
-		"client.id":                 "go.frame.publisher",
-		"metadata.retry.backoff.ms": 2000,
-		"api.version.request":       true,
-		"retries":                   10,
-		"acks":                      "all",
+func DefaultConfluentSubscriberConfig(broker, username, password string) *kafka.ConfigMap {
+	config := kafka.ConfigMap{
+		"bootstrap.servers":   broker,
+		"client.id":           "go.frame.subscriber",
+		"api.version.request": true,
+		"retries":             10,
+		"acks":                "all",
+		"security.protocol":   "sasl_plaintext",
 	}
 
-	return config
+	// SASL
+	config["sasl.mechanism"] = "PLAIN"
+	config["sasl.username"] = username
+	config["sasl.password"] = password
+
+	return &config
 }
 
 // Subscribe subscribers for messages in Kafka.
@@ -157,11 +162,7 @@ func (s *Subscriber) consumeMessages(ctx context.Context, topic string, output c
 	//s.logger.Info("Starting consuming", logFields)
 
 	// Start with a consumer
-	c, err := kafka.NewConsumer(&kafka.ConfigMap{
-		"bootstrap.servers": s.config.Broker,
-		"group.id":          s.config.ConsumerGroup,
-		"auto.offset.reset": "earliest",
-	})
+	c, err := kafka.NewConsumer(s.config.OverwriteKafkaConfig)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot create new Kafka consumer")
 	}
@@ -217,125 +218,3 @@ func (s *Subscriber) consumeMessages(ctx context.Context, topic string, output c
 
 	return consumeMessagesClosed, nil
 }
-
-// Subscribe subscribers for messages in Kafka.
-//
-// There are multiple subscribers spawned
-//func (s *Subscriber) Subscribe(ctx context.Context, topic string) (<-chan *Message, error) {
-//	if s.closed {
-//		return nil, errors.New("subscriber closed")
-//	}
-//
-//	s.subscribersWg.Add(1)
-//
-//	logFields := watermill.LogFields{
-//		"provider":            "kafka",
-//		"topic":               topic,
-//		"consumer_group":      s.config.ConsumerGroup,
-//		"kafka_consumer_uuid": watermill.NewShortUUID(),
-//	}
-//	s.logger.Info("Subscribing to Kafka topic", logFields)
-//
-//	// we don't want to have buffered channel to not consume message from Kafka when consumer is not consuming
-//	output := make(chan *Message)
-//
-//	consumeClosed, err := s.consumeMessages(ctx, topic, output, logFields)
-//	if err != nil {
-//		s.subscribersWg.Done()
-//		return nil, err
-//	}
-//
-//	go func() {
-//		// blocking, until s.closing is closed
-//		s.handleReconnects(ctx, topic, output, consumeClosed, logFields)
-//		close(output)
-//		s.subscribersWg.Done()
-//	}()
-//
-//	return output, nil
-//}
-//
-//func (s *Subscriber) handleReconnects(
-//	ctx context.Context,
-//	topic string,
-//	output chan *Message,
-//	consumeClosed chan struct{},
-//	logFields watermill.LogFields,
-//) {
-//	for {
-//		// nil channel will cause deadlock
-//		if consumeClosed != nil {
-//			<-consumeClosed
-//			s.logger.Debug("consumeMessages stopped", logFields)
-//		} else {
-//			s.logger.Debug("empty consumeClosed", logFields)
-//		}
-//
-//		select {
-//		// it's important to don't exit before consumeClosed,
-//		// to not trigger s.subscribersWg.Done() before consumer is closed
-//		case <-s.closing:
-//			s.logger.Debug("Closing subscriber, no reconnect needed", logFields)
-//			return
-//		case <-ctx.Done():
-//			s.logger.Debug("Ctx cancelled, no reconnect needed", logFields)
-//			return
-//		default:
-//			s.logger.Debug("Not closing, reconnecting", logFields)
-//		}
-//
-//		s.logger.Info("Reconnecting consumer", logFields)
-//
-//		var err error
-//		consumeClosed, err = s.consumeMessages(ctx, topic, output, logFields)
-//		if err != nil {
-//			s.logger.Error("Cannot reconnect messages consumer", err, logFields)
-//
-//			if s.config.ReconnectRetrySleep != NoSleep {
-//				time.Sleep(s.config.ReconnectRetrySleep)
-//			}
-//			continue
-//		}
-//	}
-//}
-//
-//func (s *Subscriber) consumeMessages(ctx context.Context, topic string, output chan *Message, logFields watermill.LogFields) (consumeMessagesClosed chan struct{}, err error) {
-//	s.logger.Info("Starting consuming", logFields)
-//
-//	// Start with a client
-//	//client, err := sarama.NewClient(s.config.Brokers, s.config.OverwriteSaramaConfig)
-//	//if err != nil {
-//	//	return nil, errors.Wrap(err, "cannot create new Sarama client")
-//	//}
-//
-//	ctx, cancel := context.WithCancel(ctx)
-//	go func() {
-//		select {
-//		case <-s.closing:
-//			s.logger.Debug("Closing subscriber, cancelling consumeMessages", logFields)
-//			cancel()
-//		case <-ctx.Done():
-//			// avoid goroutine leak
-//		}
-//	}()
-//
-//	//consumeMessagesClosed, err = s.consumeGroupMessages(ctx, client, topic, output, logFields)
-//	kafka.NewC
-//
-//
-//	if err != nil {
-//		s.logger.Debug(
-//			"Starting consume failed, cancelling context",
-//			logFields.Add(watermill.LogFields{"err": err}),
-//		)
-//		cancel()
-//		return nil, err
-//	}
-//
-//	go func() {
-//		<-consumeMessagesClosed
-//		s.logger.Debug("Client closed", logFields)
-//	}()
-//
-//	return consumeMessagesClosed, nil
-//}
