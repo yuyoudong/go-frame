@@ -22,7 +22,7 @@ func main() {
 
 	handlerMap := map[string]cdc_bak.HandlerFunc{
 		"test-topic": func(topic string, msg *kafka.Message) error {
-			fmt.Println(topic, msg)
+			fmt.Println(topic, string(msg.Payload))
 			return nil
 		},
 	}
@@ -32,4 +32,6 @@ func main() {
 		log.Error(err.Error())
 		return
 	}
+
+	select {}
 }

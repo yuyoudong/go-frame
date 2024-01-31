@@ -15,15 +15,17 @@ type SourceConf struct {
 	KafkaPassword string          // 密码
 	ClientID      string          // 客户端id
 	RedisConfig   redis.RedisConf // redis配置，为了初始化分布式锁
-	Sources       struct {
-		Type     string      `json:"type"`     // 数据库类型
-		Host     string      `json:"host"`     // 数据库地址
-		Username string      `json:"username"` // 用户名
-		Password string      `json:"password"` // 密码
-		DB       string      `json:"db"`       // 库名称
-		Schema   string      `json:"schema"`   // schema
-		Source   []*CronConf `json:"source"`   // 数据源、定时任务配置
-	}
+	Sources       Sources
+}
+
+type Sources struct {
+	Type     string      `json:"type"`     // 数据库类型
+	Host     string      `json:"host"`     // 数据库地址
+	Username string      `json:"username"` // 用户名
+	Password string      `json:"password"` // 密码
+	DB       string      `json:"db"`       // 库名称
+	Schema   string      `json:"schema"`   // schema
+	Source   []*CronConf `json:"source"`   // 数据源、定时任务配置
 }
 
 type CronConf struct {
