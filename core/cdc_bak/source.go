@@ -560,6 +560,6 @@ func (s *Source) packAndPublishMsg(topic string, messages ...*SyncMessage) error
 
 func (s *Source) Stop() {
 	s.db.Close()
-	s.cron.Start()
+	s.cron.Stop()
 	s.publisher.Close()
 }
