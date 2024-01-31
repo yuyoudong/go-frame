@@ -44,7 +44,7 @@ const NoSleep time.Duration = -1
 
 func (c *SubscriberConfig) setDefaults() {
 	if c.OverwriteKafkaConfig == nil {
-		c.OverwriteKafkaConfig = DefaultConfluentSubscriberConfig(c.Broker, c.Username, c.Password)
+		c.OverwriteKafkaConfig = DefaultConfluentSubscriberConfig(c.Broker, c.Username, c.Password, c.ConsumerGroup)
 	}
 	if c.NackResendSleep == 0 {
 		c.NackResendSleep = time.Millisecond * 100
@@ -65,9 +65,10 @@ func (c SubscriberConfig) Validate() error {
 	return nil
 }
 
-func DefaultConfluentSubscriberConfig(broker, username, password string) *kafka.ConfigMap {
+func DefaultConfluentSubscriberConfig(broker, username, password, groupId string) *kafka.ConfigMap {
 	config := kafka.ConfigMap{
 		"bootstrap.servers":   broker,
+		"group.id":            groupId,
 		"client.id":           "go.frame.subscriber",
 		"api.version.request": true,
 		"retries":             10,
