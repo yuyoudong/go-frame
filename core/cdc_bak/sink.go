@@ -13,6 +13,8 @@ type Sink struct {
 func InitSink(config *SinkConf) (s *Sink, err error) {
 	subscriber, err := kafka.NewSubscriber(kafka.SubscriberConfig{
 		Broker:        config.Broker,
+		Username:      config.KafkaUser,
+		Password:      config.KafkaPassword,
 		Unmarshaler:   kafka.DefaultMarshaler{},
 		ConsumerGroup: config.ConsumerGroup,
 	})
