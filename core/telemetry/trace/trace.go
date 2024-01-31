@@ -1,6 +1,7 @@
 package trace
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net/http"
@@ -8,24 +9,20 @@ import (
 	"strings"
 	"time"
 
-	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/ar_trace"
 	"github.com/gin-gonic/gin"
-
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.17.0"
 	"go.opentelemetry.io/otel/trace"
 
-	"context"
-
-	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/public"
-	"go.opentelemetry.io/otel/codes"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-
 	log "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/common"
+	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/ar_trace"
+	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/public"
 )
 
 const (
@@ -33,7 +30,31 @@ const (
 	HTTP_ROUTE     = "http.route"
 	HTTP_CLIENT_IP = "http.client_ip"
 	FUNC_PATH      = "func.path"
+
+	// HTTPRequestBodyContentKey is the attribute Key conforming to the
+	// "http.request.body.content" semantic conventions. It represents the
+	// content of the request payload body.
+	HTTPRequestBodyContentKey = attribute.Key("http.request.body.content")
+
+	// HTTPResponseBodyContentKey is the attribute Key conforming to the
+	// "http.response.body.content" semantic conventions. It represents the
+	// content of the response payload body.
+	HTTPResponseBodyContentKey = attribute.Key("http.response.body.content")
 )
+
+// HTTPRequestBodyContent returns an attribute KeyValue conforming to the
+// "http.request.body.content" semantic conventions. It represents the content
+// of the request payload body.
+func HTTPRequestBodyContent(val string) attribute.KeyValue {
+	return HTTPRequestBodyContentKey.String(val)
+}
+
+// HTTPResponseBodyContent returns an attribute KeyValue conforming to the
+// "http.response.body.content" semantic conventions. It represents the content
+// of the response payload body.
+func HTTPResponseBodyContent(val string) attribute.KeyValue {
+	return HTTPResponseBodyContentKey.String(val)
+}
 
 // StartInternalSpan 内部方法调用
 func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
@@ -177,6 +198,9 @@ func MiddlewareTrace() gin.HandlerFunc {
 		req := c.Request.WithContext(newCtx)
 		c.Request = req
 
+		rc, wc := newRecordReadCloser(c.Request.Response.Body), newRecordResponseWriter(c.Writer)
+		c.Request.Body, c.Writer = rc, wc
+
 		c.Next()
 
 		status := c.Writer.Status()
@@ -188,5 +212,7 @@ func MiddlewareTrace() gin.HandlerFunc {
 		if status > 0 {
 			span.SetAttributes(semconv.HTTPStatusCode(status))
 		}
+		span.SetAttributes(HTTPRequestBodyContent(truncateRecord10Ki(rc.String())))
+		span.SetAttributes(HTTPResponseBodyContent(truncateRecord10Ki(wc.String())))
 	}
 }
