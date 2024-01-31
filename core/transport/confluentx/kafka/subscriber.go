@@ -71,8 +71,6 @@ func DefaultConfluentSubscriberConfig(broker, username, password, groupId string
 		"group.id":            groupId,
 		"client.id":           "go.frame.subscriber",
 		"api.version.request": true,
-		"retries":             10,
-		"acks":                "all",
 		"security.protocol":   "sasl_plaintext",
 	}
 
