@@ -21,7 +21,7 @@ func main() {
 	}
 
 	handlerMap := map[string]cdc_bak.HandlerFunc{
-		"test-topic": func(topic string, msg *kafka.Message) error {
+		"af.cdc.af_configuration.object": func(topic string, msg *kafka.Message) error {
 			fmt.Println(topic, string(msg.Payload))
 			return nil
 		},

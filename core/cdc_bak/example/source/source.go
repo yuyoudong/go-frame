@@ -26,10 +26,10 @@ func main() {
 			Schema:   "af_configuration",
 			Source: []*cdc_bak.CronConf{
 				{
-					Expression:          "* * * * *",
+					Expression:          "0 0/1 * * * ?", // 每分钟的第0秒
 					Table:               "object",
-					Column:              "id,name,path_id,path,type",
-					IDColumnName:        "id",
+					Column:              "id,name,path_id,path,type,created_at,updated_at,deleted_at",
+					IDColumnName:        "created_at",
 					TimestampColumnName: "updated_at",
 				},
 			},

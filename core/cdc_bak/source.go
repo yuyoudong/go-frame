@@ -114,13 +114,15 @@ func (s *Source) Start() {
 		schema := s.commonSchema
 		table := s.cronMap[topic].Table
 		column := s.cronMap[topic].Column
+		idColumnName := s.cronMap[topic].IDColumnName
+		timestampColumnName := s.cronMap[topic].TimestampColumnName
 		go func() {
 			run := true
 			for run {
 				// 监听 group id 数量
 				newGroupIds := s.listenTopicGroupIds(t)
 				if len(newGroupIds) > 0 {
-					s.doFullSync(database, schema, table, column, t, newGroupIds)
+					s.doFullSync(database, schema, table, column, idColumnName, timestampColumnName, t, newGroupIds)
 				}
 				// 同步完成，或者无需同步，休眠30秒启动下一轮
 				time.Sleep(30 * time.Second)
@@ -133,7 +135,7 @@ func (s *Source) Start() {
 }
 
 // doFullSync 发起全量同步
-func (s *Source) doFullSync(database, schema, table, column, topic string, newGroupIds []string) {
+func (s *Source) doFullSync(database, schema, table, column, idColumnName, timestampColumnName, topic string, newGroupIds []string) {
 	// 将新增的topic写入cdc_task，发起全量同步
 	mutex := s.rs.NewMutex(topic)
 	var lockErr error
@@ -147,11 +149,11 @@ func (s *Source) doFullSync(database, schema, table, column, topic string, newGr
 
 	rowData := make([]map[string]interface{}, 0)
 	newColumn := column
-	if !strings.Contains(newColumn, "id") {
-		newColumn = newColumn + ", id"
+	if !strings.Contains(newColumn, idColumnName) {
+		newColumn = newColumn + ", " + idColumnName
 	}
-	if !strings.Contains(newColumn, "updated_at") {
-		newColumn = newColumn + ", updated_at"
+	if !strings.Contains(newColumn, timestampColumnName) {
+		newColumn = newColumn + ", " + timestampColumnName
 	}
 	query := "SELECT %s FROM %s;"
 	stmt, err := s.db.Prepare(fmt.Sprintf(query, newColumn, table))
@@ -182,8 +184,8 @@ func (s *Source) doFullSync(database, schema, table, column, topic string, newGr
 		for i, col := range values {
 			colValue := reflect.ValueOf(col).Elem().Interface()
 			colType := columnTypes[i].DatabaseTypeName()
-			fmt.Printf("columns[%v]: %v, colType: %s, colValue: %s\n", i, columns[i], colType, colValue)
-			if !strings.Contains(column, columns[i]) {
+			//fmt.Printf("columns[%v]: %v, colType: %s, colValue: %s\n", i, columns[i], colType, colValue)
+			if !strings.Contains(newColumn, columns[i]) {
 				continue
 			}
 			switch colType {
@@ -191,7 +193,7 @@ func (s *Source) doFullSync(database, schema, table, column, topic string, newGr
 				if v, ok := colValue.(int64); ok {
 					row[columns[i]] = v
 				}
-			case "VARCHAR", "CHAR":
+			case "VARCHAR", "CHAR", "TEXT":
 				if v, ok := colValue.([]uint8); ok {
 					row[columns[i]] = string(v)
 				}
@@ -212,10 +214,15 @@ func (s *Source) doFullSync(database, schema, table, column, topic string, newGr
 	}
 	var id string
 	var updatedAt time.Time
-	if v, ok := latestRecord["id"]; ok {
-		id = strconv.Itoa(int(v.(int64)))
+	if v, ok := latestRecord[idColumnName]; ok {
+		switch v.(type) {
+		case int64:
+			id = strconv.FormatInt(v.(int64), 10)
+		case time.Time:
+			id = v.(time.Time).Format("2006-01-02 15:04:05.999")
+		}
 	}
-	if v, ok := latestRecord["updated_at"]; ok {
+	if v, ok := latestRecord[timestampColumnName]; ok {
 		updatedAt = v.(time.Time)
 	}
 	// s.updateTask(topic, column, id , updatedAt)
@@ -224,7 +231,7 @@ func (s *Source) doFullSync(database, schema, table, column, topic string, newGr
 		task := &Task{
 			Database:  database,
 			Table:     table,
-			Columns:   column,
+			Columns:   newColumn,
 			Topic:     topic,
 			GroupId:   groupId,
 			Id:        id,
@@ -347,8 +354,8 @@ func (s *Source) dispatchCron() {
 
 				// 查询源数据表
 				// 1.select * from source ... -> 多条记录
-				query := "SELECT COUNT(*) FROM %s WHERE ((updated_at = ? AND id > ?) OR updated_at > ?) AND updated_at < ? ORDER BY updated_at, id ASC"
-				sql := fmt.Sprintf(query, c.Table)
+				query := "SELECT COUNT(*) FROM %s WHERE ((%s = ? AND %s > ?) OR %s > ?) AND %s < ? ORDER BY %s, %s ASC"
+				sql := fmt.Sprintf(query, c.Table, c.TimestampColumnName, c.IDColumnName, c.TimestampColumnName, c.TimestampColumnName, c.TimestampColumnName, c.IDColumnName)
 				countRows, err := s.db.Query(sql, updatedAt, id, updatedAt, time.Now())
 				if err != nil {
 					log.Printf("failed to query db, err info: %v\n", err.Error())
@@ -376,7 +383,7 @@ func (s *Source) dispatchCron() {
 				}
 				defer mutex.Unlock()
 
-				rowData := s.querySourceTable(c.Table, c.Column, topic, id, updatedAt)
+				rowData := s.querySourceTable(c.Table, c.Column, c.IDColumnName, c.TimestampColumnName, topic, id, updatedAt)
 				log.Printf("row data: %d\n", len(rowData))
 
 				// cdc_task 表中所有的 group id
@@ -407,10 +414,19 @@ func (s *Source) dispatchCron() {
 				}
 
 				latestRecord := rowData[len(rowData)-1]
-				latestUpdated := latestRecord["updated_at"].(time.Time)
+
+				var latestId string
+				switch latestRecord[c.IDColumnName].(type) {
+				case int64:
+					latestId = strconv.FormatInt(latestRecord[c.IDColumnName].(int64), 10)
+				case time.Time:
+					latestId = latestRecord[c.IDColumnName].(time.Time).Format("2006-01-02 15:04:05.999")
+				}
+
+				latestUpdated := latestRecord[c.TimestampColumnName].(time.Time)
 
 				// 这里要更新的updatedAt应该是从row data里面查出来的最大的记录
-				if err := s.updateTask(tx, topic, groupIds, id, latestUpdated); err != nil {
+				if err := s.updateTask(tx, topic, groupIds, latestId, latestUpdated); err != nil {
 					log.Printf("failed to update task, topic [%s], err info: %s\n", topic, err.Error())
 					tx.Rollback()
 					return
@@ -435,20 +451,20 @@ func (s *Source) dispatchCron() {
 }
 
 // querySourceTable 查询源数据表
-func (s *Source) querySourceTable(table, column, topic, id string, updatedAt time.Time) (rowData []map[string]interface{}) {
+func (s *Source) querySourceTable(table, column, idColumnName, timestampColumnName, topic, id string, updatedAt time.Time) (rowData []map[string]interface{}) {
 	rowData = make([]map[string]interface{}, 0)
 
 	// 确保查询的列中包括 id updated_at
 	newColumn := column
-	if !strings.Contains(newColumn, "id") {
-		newColumn = newColumn + ", id"
+	if !strings.Contains(newColumn, idColumnName) {
+		newColumn = newColumn + ", " + idColumnName
 	}
-	if !strings.Contains(newColumn, "updated_at") {
-		newColumn = newColumn + ", updated_at"
+	if !strings.Contains(newColumn, timestampColumnName) {
+		newColumn = newColumn + ", " + timestampColumnName
 	}
 
-	query := "SELECT %s FROM %s WHERE ((updated_at = ? AND id > ?) OR updated_at > ?) AND updated_at < ? ORDER BY updated_at, id ASC"
-	sql := fmt.Sprintf(query, newColumn, table)
+	query := "SELECT %s FROM %s WHERE ((%s = ? AND %s > ?) OR %s > ?) AND %s < ? ORDER BY %s, %s ASC"
+	sql := fmt.Sprintf(query, newColumn, table, timestampColumnName, idColumnName, timestampColumnName, timestampColumnName, timestampColumnName, idColumnName)
 	source, err := s.db.Query(sql, updatedAt, id, updatedAt, time.Now())
 	if err != nil {
 		log.Printf("failed to query cron cdc_task, topic: %s, err info: %s", topic, err.Error())
@@ -474,7 +490,7 @@ func (s *Source) querySourceTable(table, column, topic, id string, updatedAt tim
 			colValue := reflect.ValueOf(col).Elem().Interface()
 			colType := columnTypes[i].DatabaseTypeName()
 			fmt.Printf("columns[%v]: %v, colType: %s, colValue: %s\n", i, columns[i], colType, colValue)
-			if !strings.Contains(column, columns[i]) {
+			if !strings.Contains(newColumn, columns[i]) {
 				continue
 			}
 			switch colType {
@@ -482,7 +498,7 @@ func (s *Source) querySourceTable(table, column, topic, id string, updatedAt tim
 				if v, ok := colValue.(int64); ok {
 					row[columns[i]] = v
 				}
-			case "VARCHAR", "CHAR":
+			case "VARCHAR", "CHAR", "TEXT":
 				if v, ok := colValue.([]uint8); ok {
 					row[columns[i]] = string(v)
 				}
