@@ -2,25 +2,25 @@ package main
 
 import (
 	"context"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/cdc_bak"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/cdc"
 	log "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	"fmt"
 )
 
 func main() {
-	c := &cdc_bak.SinkConf{
+	c := &cdc.SinkConf{
 		Broker:        "kafka-headless.resource:9097",
 		KafkaUser:     "kafkaclient",
 		KafkaPassword: "eisoo.com123",
 		ConsumerGroup: "test-group",
 	}
-	sink, err := cdc_bak.InitSink(c)
+	sink, err := cdc.InitSink(c)
 	if err != nil {
 		return
 	}
 
-	handlerMap := map[string]cdc_bak.HandlerFunc{
+	handlerMap := map[string]cdc.HandlerFunc{
 		"af.cdc.af_configuration.object": func(topic string, msg *kafka.Message) error {
 			fmt.Println(topic, string(msg.Payload))
 			return nil

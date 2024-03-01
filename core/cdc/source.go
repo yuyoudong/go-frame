@@ -1,4 +1,4 @@
-package cdc_bak
+package cdc
 
 import (
 	"database/sql"
@@ -211,6 +211,9 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 	var latestRecord map[string]interface{}
 	if len(rowData) > 0 {
 		latestRecord = rowData[len(rowData)-1]
+	} else {
+		// 没有查到数据 退出
+		return
 	}
 	var id string
 	var updatedAt time.Time
