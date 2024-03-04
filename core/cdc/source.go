@@ -149,10 +149,10 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 
 	rowData := make([]map[string]interface{}, 0)
 	newColumn := column
-	if !strings.Contains(newColumn, idColumnName) {
+	if !s.inArray(strings.Split(newColumn, ","), idColumnName) {
 		newColumn = newColumn + ", " + idColumnName
 	}
-	if !strings.Contains(newColumn, timestampColumnName) {
+	if !s.inArray(strings.Split(newColumn, ","), timestampColumnName) {
 		newColumn = newColumn + ", " + timestampColumnName
 	}
 	query := "SELECT %s FROM %s;"
@@ -459,10 +459,10 @@ func (s *Source) querySourceTable(table, column, idColumnName, timestampColumnNa
 
 	// 确保查询的列中包括 id updated_at
 	newColumn := column
-	if !strings.Contains(newColumn, idColumnName) {
+	if !s.inArray(strings.Split(newColumn, ","), idColumnName) {
 		newColumn = newColumn + ", " + idColumnName
 	}
-	if !strings.Contains(newColumn, timestampColumnName) {
+	if !s.inArray(strings.Split(newColumn, ","), timestampColumnName) {
 		newColumn = newColumn + ", " + timestampColumnName
 	}
 
@@ -575,6 +575,16 @@ func (s *Source) packAndPublishMsg(topic string, messages ...*SyncMessage) error
 		}
 	}
 	return s.publisher.Publish(topic, msgs...)
+}
+
+func (s *Source) inArray(array []string, x string) bool {
+	for _, item := range array {
+		if item == x {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (s *Source) Stop() {
