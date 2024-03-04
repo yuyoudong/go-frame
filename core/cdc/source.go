@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/pkg/errors"
 	"log"
+	"net/url"
 	"reflect"
 	"strconv"
 	"strings"
@@ -79,7 +80,8 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	// lock.
 	source.rs = redsync.New(pool)
 
-	dsn := "%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=true&loc=Local"
+	timezone := "'Asia/Shanghai'"
+	dsn := "%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=true&loc=Local&time_zone=" + url.QueryEscape(timezone)
 	db, err := sql.Open("mysql", fmt.Sprintf(dsn, config.Sources.Username, config.Sources.Password, config.Sources.Host, config.Sources.DB))
 	if err != nil {
 		log.Printf("failed to open db, err info: %v", err.Error())
