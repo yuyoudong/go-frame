@@ -1,7 +1,6 @@
 package kafka
 
 import (
-	"log"
 	"time"
 
 	"github.com/IBM/sarama"
@@ -90,11 +89,11 @@ func (p *Publisher) Publish(topic string, msgs ...*Message) error {
 			return errors.Wrapf(err, "cannot marshal message %s", msg.UUID)
 		}
 
-		partition, offset, err := p.producer.SendMessage(kafkaMsg)
+		_, _, err = p.producer.SendMessage(kafkaMsg)
 		if err != nil {
 			return errors.Wrapf(err, "cannot produce message %s", msg.UUID)
 		}
-		log.Printf("kafka_partition: %d, kafka_partition_offset: %d", partition, offset)
+		//log.Printf("kafka_partition: %d, kafka_partition_offset: %d", partition, offset)
 		//logFields["kafka_partition"] = partition
 		//logFields["kafka_partition_offset"] = offset
 		//

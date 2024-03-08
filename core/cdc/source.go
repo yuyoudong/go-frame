@@ -23,6 +23,8 @@ import (
 // 第一个占位符是库名，第二个占位符是表名
 const topicTemplate = `af.cdc.%s.%s`
 
+const cdcTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` BIGINT(20) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;"
+
 var sourceOnce sync.Once
 
 type Source struct {
@@ -107,6 +109,14 @@ func (s *Source) initCronMap(config *SourceConf) error {
 }
 
 func (s *Source) Start() {
+	err := s.createCdcTaskTable()
+	if err != nil {
+		log.Printf("create cdc_task table error, [%s]\n", err.Error())
+		return
+	}
+
+	log.Printf("create cdc_task table finished\n")
+
 	for topic := range s.cronMap {
 		log.Printf("listen topic [%s] started...\n", topic)
 		t := topic
@@ -274,6 +284,12 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 	mutex.Unlock()
 }
 
+// createCdcTaskTable 创建 cdc_task 表
+func (s *Source) createCdcTaskTable() error {
+	_, err := s.db.Exec(cdcTaskTableSql)
+	return err
+}
+
 // createTask 定时任务表创建记录
 func (s *Source) createTask(tx *sql.Tx, tasks []*Task) error {
 	query := "INSERT INTO cdc_task VALUES(?, ?, ?, ?, ?, ?, ?)"
@@ -387,7 +403,7 @@ func (s *Source) dispatchCron() {
 				defer mutex.Unlock()
 
 				rowData := s.querySourceTable(c.Table, c.Column, c.IDColumnName, c.TimestampColumnName, topic, id, updatedAt)
-				log.Printf("row data: %d\n", len(rowData))
+				//log.Printf("row data: %d\n", len(rowData))
 
 				// cdc_task 表中所有的 group id
 				groupIds := make([]string, 0, len(tasks))

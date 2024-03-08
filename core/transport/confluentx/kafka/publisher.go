@@ -113,7 +113,7 @@ func (p *Publisher) Publish(topic string, msgs ...*Message) error {
 			return errors.Wrapf(m.TopicPartition.Error, "cannot produce message %s", msg.UUID)
 		}
 
-		log.Printf("kafka_partition: %d, kafka_partition_offset: %d", m.TopicPartition.Partition, m.TopicPartition.Offset)
+		//log.Printf("kafka_partition: %d, kafka_partition_offset: %d", m.TopicPartition.Partition, m.TopicPartition.Offset)
 		//logFields["kafka_partition"] = m.TopicPartition.Partition
 		//logFields["kafka_partition_offset"] = m.TopicPartition.Offset
 		//
@@ -123,7 +123,7 @@ func (p *Publisher) Publish(topic string, msgs ...*Message) error {
 	return nil
 }
 
-//ListTopicGroupIds 列出指定topic下所有的group id
+// ListTopicGroupIds 列出指定topic下所有的group id
 func (p *Publisher) ListTopicGroupIds(topic string) ([]string, error) {
 	// topic := "af.interface-svc.es-index"
 	groupIds := make([]string, 0)
@@ -148,7 +148,7 @@ func (p *Publisher) ListTopicGroupIds(topic string) ([]string, error) {
 			log.Printf("failed to list consumer group offsets, err info: %v", err.Error())
 			return nil, err
 		}
-		log.Printf("result.ConsumerGroupsTopicPartitions: %v\n", result.ConsumerGroupsTopicPartitions)
+		//log.Printf("result.ConsumerGroupsTopicPartitions: %v\n", result.ConsumerGroupsTopicPartitions)
 
 		for _, v := range result.ConsumerGroupsTopicPartitions {
 			for _, par := range v.Partitions {

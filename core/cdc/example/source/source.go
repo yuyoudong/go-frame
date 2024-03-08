@@ -28,8 +28,8 @@ func main() {
 				{
 					Expression:          "0 0/1 * * * ?", // 每分钟的第0秒
 					Table:               "subject_domain",
-					Column:              "id,name,description,type",
-					IDColumnName:        "id",
+					Column:              "id,name,type,path_id,path,owners",
+					IDColumnName:        "domain_id",
 					TimestampColumnName: "updated_at",
 				},
 			},
