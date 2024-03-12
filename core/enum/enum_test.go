@@ -15,6 +15,13 @@ var (
 	FlowchartClassConfigStatusMissingRole = New[FlowchartClassEnum](2, "missingRole", "缺失角色")
 )
 
+type DictFlowchartClassEnum Object
+
+var (
+	DictFlowchartClassConfigStatusNormal      = New[DictFlowchartClassEnum](1, "normal", "Dict正常")
+	DictFlowchartClassConfigStatusMissingRole = New[DictFlowchartClassEnum](2, "missingRole", "Dict缺失角色")
+)
+
 type SystemRoleClassEnum Object
 
 var (
@@ -22,7 +29,7 @@ var (
 	SystemRoleClassEnumConfigStatusMissingRole = New[SystemRoleClassEnum](2, "missingRoles")
 )
 
-//DataKind  基础信息分类
+// DataKind  基础信息分类
 type DataKind Object
 
 var (
@@ -96,4 +103,9 @@ func TestObjects(t *testing.T) {
 	objs := Objects[DataKind]()
 	bs, _ := json.Marshal(objs)
 	fmt.Print(string(bs))
+}
+
+func TestStringDict(t *testing.T) {
+	d := StringDict[FlowchartClassEnum, DictFlowchartClassEnum]("normal")
+	assert.Equal(t, true, d.String == "Dict正常")
 }
