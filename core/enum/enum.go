@@ -10,8 +10,8 @@ import (
 	"unsafe"
 )
 
-//IntegerType 整形数据 int，为什么这么大，因为有时候，项目会使用位计算
-//int8很明显不够用，所以使用int, 一般int是32位
+// IntegerType 整形数据 int，为什么这么大，因为有时候，项目会使用位计算
+// int8很明显不够用，所以使用int, 一般int是32位
 type IntegerType int
 
 func (ip IntegerType) Int8() int8   { return int8(ip) }
@@ -37,28 +37,29 @@ type recordPair struct {
 	values []string
 }
 
-//recordPairs stringEnumRecord and intEnumRecord pair, key is struct name
+// recordPairs stringEnumRecord and intEnumRecord pair, key is struct name
 type recordPairs map[any]recordPair
 
-//allRecords  record all the EnumRecord  pair
+// allRecords  record all the EnumRecord  pair
 var allRecords recordPairs = make(map[any]recordPair)
 
-//typeRecords 通过字符串记录下实际的枚举类型
+// typeRecords 通过字符串记录下实际的枚举类型
 var typeRecords = make(map[string]any)
 
-//Object one enum object
+// Object one enum object
 type Object struct {
+	index   int          // 插入的顺序
 	Integer *IntegerType // 枚举整形值
 	String  string       // 枚举的字符串表示值，英文
 	Display string       // 枚举的前端展示值，中文
 }
 
-//enumProperty enum object record
+// enumProperty enum object record
 type enumProperty interface {
 	string | ~uint | ~uint32 | ~uint16 | ~uint8 | ~int | ~int32 | ~int16 | ~int8
 }
 
-//enumInteger enum integer type
+// enumInteger enum integer type
 type enumInteger interface {
 	~uint | ~uint32 | ~uint16 | ~uint8 | ~int | ~int32 | ~int16 | ~int8
 }
@@ -76,7 +77,7 @@ func ObjectName[T any]() string {
 	return k[strings.LastIndexAny(k, ".")+1:]
 }
 
-//set record the enum
+// set record the enum
 func set[T any](e *T) {
 	key := *new(T)
 	maps, ok := allRecords[key]
@@ -90,6 +91,7 @@ func set[T any](e *T) {
 		typeRecords[ObjectName[T]()] = key
 	}
 	a := (*Object)(unsafe.Pointer(e))
+	a.index = len(maps.stringEnumRecord)
 	maps.stringEnumRecord[a.String] = *a
 	maps.intEnumRecord[*a.Integer] = *a
 	if a.Display != "" {
@@ -100,7 +102,7 @@ func set[T any](e *T) {
 	allRecords[key] = maps
 }
 
-//ToString  find the string value of 'i', panic if not the valid enum type or not a valid value, return the defaultValue[0] if not find
+// ToString  find the string value of 'i', panic if not the valid enum type or not a valid value, return the defaultValue[0] if not find
 func ToString[T any, V enumInteger](i V, defaultValue ...string) string {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
@@ -117,7 +119,7 @@ func ToString[T any, V enumInteger](i V, defaultValue ...string) string {
 	return obj.String
 }
 
-//ToInteger find the uint8 value of 's' panic if not the valid enum type, return the defaultValue[0] if not find
+// ToInteger find the uint8 value of 's' panic if not the valid enum type, return the defaultValue[0] if not find
 func ToInteger[T any](s string, defaultValue ...IntegerType) IntegerType {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
@@ -140,7 +142,7 @@ func ToInteger[T any](s string, defaultValue ...IntegerType) IntegerType {
 	return 0
 }
 
-//New generate EnumClass
+// New generate EnumClass
 func New[T any](i IntegerType, s ...string) T {
 	if len(s) <= 0 {
 		log.Panicf("invalid enum object %v, missing string value", reflect.TypeOf(new(T)))
@@ -157,7 +159,7 @@ func New[T any](i IntegerType, s ...string) T {
 	return *p
 }
 
-//Is  check whether value v is a valid enum value
+// Is  check whether value v is a valid enum value
 func Is[T any, P enumProperty](v P) bool {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
@@ -177,16 +179,25 @@ func Is[T any, P enumProperty](v P) bool {
 	return false
 }
 
-//Get  获取枚举值常量
+// Get  获取枚举值常量
 func Get[T any, P enumProperty](v P) (o *T) {
+	destObj := GetObj[T](v)
+	enumObj := new(T)
+	obj := (*Object)(unsafe.Pointer(enumObj))
+	obj.Display = destObj.Display
+	obj.index = destObj.index
+	obj.Integer = destObj.Integer
+	obj.String = destObj.String
+	return enumObj
+}
+
+// GetObj  获取枚举值常量
+func GetObj[T any, P enumProperty](v P) *Object {
 	maps, ok := allRecords[*new(T)]
 	if !ok {
 		log.Panicf("invalid enum struct %v", reflect.TypeOf(new(T)))
 	}
 	//新建返回结果
-	enumObj := new(T)
-	obj := (*Object)(unsafe.Pointer(enumObj))
-
 	var ev interface{} = v
 	var sourceObj Object
 	switch ev.(type) {
@@ -197,10 +208,7 @@ func Get[T any, P enumProperty](v P) (o *T) {
 		pv, _ := strconv.Atoi(fmt.Sprintf("%v", ev))
 		sourceObj = maps.intEnumRecord[IntegerType(pv)]
 	}
-	obj.String = sourceObj.String
-	obj.Integer = sourceObj.Integer
-	obj.Display = sourceObj.Display
-	return enumObj
+	return &sourceObj
 }
 
 func convert[T any](obj Object) *T {
@@ -234,7 +242,7 @@ func Objects[T any]() []Object {
 		results = append(results, obj)
 	}
 	sort.Slice(results, func(i, j int) bool {
-		return results[i].Integer.Uint32() < results[j].Integer.Uint32()
+		return results[i].index < results[j].index
 	})
 	return results
 }
@@ -255,7 +263,7 @@ func Strings[T any](p PropertyKind) string {
 	return strings.Join(values, ",")
 }
 
-//Values 枚举对象的  String  slice，方便参数检查
+// Values 枚举对象的  String  slice，方便参数检查
 func Values(name string) []string {
 	key := typeRecords[name]
 	maps, ok := allRecords[key]
@@ -295,7 +303,7 @@ func Query[P enumProperty](name string, key P) *Object {
 	return nil
 }
 
-//Objs 枚举对象的  String  slice，方便参数检查
+// Objs 枚举对象的  String  slice，方便参数检查
 func Objs(name string) []Object {
 	objs := make([]Object, 0)
 
@@ -338,4 +346,22 @@ func BitsSplit[T any](d uint32) []string {
 		}
 	}
 	return dataKinds
+}
+
+// StringDict 从S到D的枚举映射查询，当前映射的关键是枚举属性String
+func StringDict[S any, D any](str string) *D {
+	source := GetObj[S](str)
+	if source == nil {
+		log.Panicf("invalid source enum  %v", str)
+	}
+	return Get[D](source.String)
+}
+
+// TypeDict 从source到dest的枚举映射查询，当前映射的关键是枚举属性是string
+func TypeDict[P enumProperty](s, d string, key P) *Object {
+	source := Query(s, key)
+	if source == nil {
+		log.Panicf("invalid source enum  %v", s)
+	}
+	return Query(d, source.String)
 }

@@ -152,7 +152,7 @@ func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvi
 		public.SetServiceInfo(tc.ServerName, tc.ServerVersion, "")
 
 		traceClient := public.NewHTTPClient(public.WithAnyRobotURL(tc.TraceUrl),
-			public.WithCompression(1), public.WithTimeout(10*time.Second),
+			public.WithCompression(1), public.WithTimeout(1*time.Second),
 			public.WithRetry(true, 5*time.Second, 30*time.Second, 1*time.Minute))
 		traceExporter := ar_trace.NewExporter(traceClient)
 		tracerProvider := sdktrace.NewTracerProvider(sdktrace.WithBatcher(traceExporter,

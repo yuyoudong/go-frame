@@ -1,6 +1,8 @@
 package enum
 
 import (
+	"encoding/json"
+	"fmt"
 	"github.com/stretchr/testify/assert"
 	"strings"
 	"testing"
@@ -13,6 +15,13 @@ var (
 	FlowchartClassConfigStatusMissingRole = New[FlowchartClassEnum](2, "missingRole", "缺失角色")
 )
 
+type DictFlowchartClassEnum Object
+
+var (
+	DictFlowchartClassConfigStatusNormal      = New[DictFlowchartClassEnum](1, "normal", "Dict正常")
+	DictFlowchartClassConfigStatusMissingRole = New[DictFlowchartClassEnum](2, "missingRole", "Dict缺失角色")
+)
+
 type SystemRoleClassEnum Object
 
 var (
@@ -20,7 +29,7 @@ var (
 	SystemRoleClassEnumConfigStatusMissingRole = New[SystemRoleClassEnum](2, "missingRoles")
 )
 
-//DataKind  基础信息分类
+// DataKind  基础信息分类
 type DataKind Object
 
 var (
@@ -88,4 +97,18 @@ func TestBits(t *testing.T) {
 func TestQuery(t *testing.T) {
 	assert.NotNil(t, Query("FlowchartClassEnum", "正常"))
 	assert.NotNil(t, Query("FlowchartClassEnum", "normal"))
+}
+
+func TestObjects(t *testing.T) {
+	objs := Objects[DataKind]()
+	bs, _ := json.Marshal(objs)
+	fmt.Print(string(bs))
+}
+
+func TestStringDict(t *testing.T) {
+	d := StringDict[FlowchartClassEnum, DictFlowchartClassEnum]("normal")
+	assert.Equal(t, true, d.Display == "Dict正常")
+
+	d1 := TypeDict("FlowchartClassEnum", "DictFlowchartClassEnum", "normal")
+	assert.Equal(t, true, d1.Display == "Dict正常")
 }
