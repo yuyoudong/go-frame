@@ -354,5 +354,5 @@ func StringDict[S any, D any](str string) *D {
 	if source == nil {
 		log.Panicf("invalid source enum  %v", str)
 	}
-	return Get[D](source.Display)
+	return Get[D](source.String)
 }

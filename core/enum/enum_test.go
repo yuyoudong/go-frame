@@ -107,5 +107,5 @@ func TestObjects(t *testing.T) {
 
 func TestStringDict(t *testing.T) {
 	d := StringDict[FlowchartClassEnum, DictFlowchartClassEnum]("normal")
-	assert.Equal(t, true, d.String == "Dict正常")
+	assert.Equal(t, true, d.Display == "Dict正常")
 }
