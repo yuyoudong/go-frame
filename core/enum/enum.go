@@ -356,3 +356,12 @@ func StringDict[S any, D any](str string) *D {
 	}
 	return Get[D](source.String)
 }
+
+// TypeDict 从source到dest的枚举映射查询，当前映射的关键是枚举属性是string
+func TypeDict[P enumProperty](s, d string, key P) *Object {
+	source := Query(s, key)
+	if source == nil {
+		log.Panicf("invalid source enum  %v", s)
+	}
+	return Query(d, source.String)
+}

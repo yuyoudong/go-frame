@@ -108,4 +108,7 @@ func TestObjects(t *testing.T) {
 func TestStringDict(t *testing.T) {
 	d := StringDict[FlowchartClassEnum, DictFlowchartClassEnum]("normal")
 	assert.Equal(t, true, d.Display == "Dict正常")
+
+	d1 := TypeDict("FlowchartClassEnum", "DictFlowchartClassEnum", "normal")
+	assert.Equal(t, true, d1.Display == "Dict正常")
 }
