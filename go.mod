@@ -28,7 +28,6 @@ require (
 require (
 	github.com/IBM/sarama v1.42.1
 	github.com/Shopify/sarama v1.38.1
-	github.com/confluentinc/confluent-kafka-go/v2 v2.3.0
 	github.com/go-playground/locales v0.14.1
 	github.com/go-playground/universal-translator v0.18.1
 	github.com/go-playground/validator/v10 v10.14.0
