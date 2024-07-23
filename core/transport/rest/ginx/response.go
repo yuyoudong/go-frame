@@ -51,25 +51,11 @@ func ResErrJson(c *gin.Context, err error) {
 			c.Writer.WriteHeader(code)
 		}
 	}
-
-	var (
-		code = agerrors.Code(err)
-	)
-	if err != nil {
-		if code == agcodes.CodeNil {
-			code = agcodes.CodeInternalError
-		}
-	} else if c.Writer.Status() > 0 && c.Writer.Status() != http.StatusOK {
-		switch c.Writer.Status() {
-		case http.StatusNotFound:
-			code = agcodes.CodeNotFound
-		case http.StatusForbidden:
-			code = agcodes.CodeNotAuthorized
-		default:
-			code = agcodes.CodeInternalError
-		}
-	} else {
+	var code agcodes.Coder
+	if err == nil {
 		code = agcodes.CodeOK
+	} else {
+		code = agerrors.Code(err)
 	}
 
 	c.JSON(c.Writer.Status(), HttpError{
