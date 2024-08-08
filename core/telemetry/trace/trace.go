@@ -145,6 +145,21 @@ func NewOtelHttpClient() *http.Client {
 		Timeout: 10 * time.Second,
 	}
 }
+func NewOTELHttpClient20() *http.Client {
+	return &http.Client{
+		Transport: otelhttp.NewTransport(
+			&http.Transport{
+				TLSClientConfig:       &tls.Config{InsecureSkipVerify: true},
+				MaxIdleConnsPerHost:   100,
+				MaxIdleConns:          100,
+				IdleConnTimeout:       90 * time.Second,
+				TLSHandshakeTimeout:   10 * time.Second,
+				ExpectContinueTimeout: 1 * time.Second,
+			},
+		),
+		Timeout: 20 * time.Second,
+	}
+}
 func NewOTELHttpClientWithTimeout(timeout time.Duration) *http.Client {
 	return NewOTELHttpClientParam(timeout, &http.Transport{
 		TLSClientConfig:       &tls.Config{InsecureSkipVerify: true},
