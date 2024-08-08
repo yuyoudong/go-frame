@@ -33,7 +33,10 @@ func Code(err error) agcodes.Coder {
 	if e, ok := err.(IUnwrap); ok {
 		return Code(e.Unwrap())
 	}
-	return agcodes.New("Public.InternalError", "服务内部错误。", "", "", err.Error(), "")
+	if err != nil {
+		return agcodes.New("Public.InternalError", "服务内部错误。", "", "", err.Error(), "")
+	}
+	return agcodes.CodeNil
 }
 
 // HasCode checks and reports whether `err` has `code` in its chaining errors.
