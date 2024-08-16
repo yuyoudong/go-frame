@@ -1,4 +1,4 @@
-package kafka
+package kafkax
 
 import "encoding/json"
 

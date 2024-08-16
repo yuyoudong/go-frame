@@ -1,4 +1,4 @@
-package kafka
+package kafkax
 
 import (
 	"context"
@@ -22,17 +22,17 @@ type consumerService struct {
 
 type MessageHandleDef struct {
 	Topic   []string
-	Handle  MsqHandleFunc
+	Handle  MsgHandleFunc
 	Options []Option
 }
 
-func NewConsumer(conf *ConsumerConfig) Consumer {
+func NewConsumerService(conf *ConsumerConfig) Consumer {
 	return &consumerService{
 		conf: conf,
 	}
 }
 
-func (s *consumerService) RegisterHandles(handles MsqHandleFunc, topics ...string) {
+func (s *consumerService) RegisterHandles(handles MsgHandleFunc, topics ...string) {
 	mh := MessageHandleDef{
 		Topic:   topics,
 		Handle:  handles,
@@ -178,12 +178,14 @@ func (s *consumerService) getClient(options []Option) (sarama.ConsumerGroup, *op
 	config := sarama.NewConfig()
 	config.Version = kafkaVersion
 	config.ClientID = s.conf.ClientID
-	config.Net.SASL.Enable = true
-	config.Net.SASL.Mechanism = sarama.SASLTypePlaintext
-	config.Net.SASL.Version = sarama.SASLHandshakeV1
-	config.Net.SASL.Handshake = true
-	config.Net.SASL.User = s.conf.UserName
-	config.Net.SASL.Password = s.conf.Password
+	if s.conf.Mechanism != "" {
+		config.Net.SASL.Enable = true
+		config.Net.SASL.Mechanism = sarama.SASLMechanism(s.conf.Mechanism)
+		config.Net.SASL.Version = sarama.SASLHandshakeV1
+		config.Net.SASL.Handshake = true
+		config.Net.SASL.User = s.conf.UserName
+		config.Net.SASL.Password = s.conf.Password
+	}
 	config.Consumer.Offsets.Initial = sarama.OffsetOldest
 	config.Consumer.Offsets.AutoCommit.Enable = false
 	optCfg := newOptionConfig(*config)

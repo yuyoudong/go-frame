@@ -1,4 +1,4 @@
-package kafka
+package kafkax
 
 import (
 	"context"
@@ -17,7 +17,7 @@ type kafkaConsumer struct {
 	autoCommit bool
 }
 
-func newKafkaConsumer(handle MsqHandleFunc, cfg *optionConfig) sarama.ConsumerGroupHandler {
+func newKafkaConsumer(handle MsgHandleFunc, cfg *optionConfig) sarama.ConsumerGroupHandler {
 	return &kafkaConsumer{
 		setup:   cfg.setup,
 		cleanup: cfg.cleanup,

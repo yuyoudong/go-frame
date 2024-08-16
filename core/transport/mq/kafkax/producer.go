@@ -1,4 +1,4 @@
-package kafka
+package kafkax
 
 type ProducerConfig struct {
 	Addr      string
@@ -11,6 +11,6 @@ type ProducerConfig struct {
 type Producer interface {
 	Produce(topic string, value []byte) error
 	ProduceWithKey(topic string, key []byte, value []byte) error
-	ListTopicGroupIds() ([]string, error)
+	ListTopicGroupIds(topic string) ([]string, error)
 	Close() error
 }

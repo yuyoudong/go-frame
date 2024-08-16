@@ -2,7 +2,7 @@ package cdc
 
 import (
 	"database/sql"
-	kafka "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/mq/kafka"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/mq/kafkax"
 	"encoding/json"
 	"fmt"
 	"github.com/pkg/errors"
@@ -30,7 +30,7 @@ var sourceOnce sync.Once
 type Source struct {
 	cronWg sync.WaitGroup
 
-	producer kafka.Producer
+	producer kafkax.Producer
 	db       *sql.DB
 	cron     *cron.Cron
 	rs       *redsync.Redsync
@@ -46,11 +46,12 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 		cronWg: sync.WaitGroup{},
 		cron:   cron.New(),
 	}
-	publisher, err := kafka.NewSyncProducer(
-		&kafka.ProducerConfig{
-			Addr:     config.Broker,
-			Username: config.KafkaUser,
-			Password: config.KafkaPassword,
+	publisher, err := kafkax.NewSyncProducer(
+		&kafkax.ProducerConfig{
+			Addr:      config.Broker,
+			Username:  config.KafkaUser,
+			Password:  config.KafkaPassword,
+			Mechanism: config.Mechanism,
 		},
 	)
 	if err != nil {
@@ -63,7 +64,6 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	if err != nil {
 		return
 	}
-	//})
 
 	source.commonDatabase = config.Sources.DB
 	source.commonSchema = config.Sources.Schema
@@ -315,7 +315,7 @@ func (s *Source) listenTopicGroupIds(topic string) []string {
 	}()
 	newGroupIds := make([]string, 0)
 
-	groupIds, err := s.producer.ListTopicGroupIds()
+	groupIds, err := s.producer.ListTopicGroupIds(topic)
 	if err != nil {
 		log.Printf("publisher listen topic group ids failed, err info: %s", err.Error())
 		return newGroupIds
