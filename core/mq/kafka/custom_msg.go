@@ -1,34 +1,34 @@
-package producer
+package kafka
 
 import "encoding/json"
 
 type MsgContainer map[string]any
 
-type Message struct {
+type CustomMessage struct {
 	Header  MsgContainer `json:"header"`
 	Payload MsgContainer `json:"payload"`
 }
 
-func NewMessage(ms ...map[string]any) *Message {
+func NewMessage(ms ...map[string]any) *CustomMessage {
 	if len(ms) <= 0 {
-		return &Message{
+		return &CustomMessage{
 			Header:  make(map[string]any),
 			Payload: make(map[string]any),
 		}
 	}
 	if len(ms) == 1 {
-		return &Message{
+		return &CustomMessage{
 			Header:  make(map[string]any),
 			Payload: ms[0],
 		}
 	}
-	return &Message{
+	return &CustomMessage{
 		Header:  ms[1],
 		Payload: ms[0],
 	}
 }
 
-func (m *Message) NewPubMsg(key []byte) *PubMsg {
+func (m *CustomMessage) NewPubMsg(key []byte) *PubMsg {
 	bs, _ := json.Marshal(m)
 	return &PubMsg{
 		key:   key,

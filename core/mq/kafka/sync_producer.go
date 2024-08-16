@@ -1,7 +1,6 @@
-package producer
+package kafka
 
 import (
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/mq/kafka"
 	"fmt"
 	"github.com/IBM/sarama"
 	"github.com/pkg/errors"
@@ -12,7 +11,7 @@ type SyncProducer struct {
 	admin    sarama.ClusterAdmin
 }
 
-func NewSyncProducer(c *kafka.ProducerConfig) (p kafka.SyncProducer, err error) {
+func NewSyncProducer(c *ProducerConfig) (p Producer, err error) {
 	var producer sarama.SyncProducer
 	addr := []string{c.Addr}
 	sconf := NewSaramaConfig(c)

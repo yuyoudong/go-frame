@@ -2,6 +2,7 @@ package cdc
 
 import (
 	"database/sql"
+	kafka "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/mq/kafka"
 	"encoding/json"
 	"fmt"
 	"github.com/pkg/errors"
@@ -12,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	"github.com/go-redsync/redsync/v4"
 	"github.com/go-redsync/redsync/v4/redis/goredis/v9"
 	"github.com/google/uuid"
@@ -30,10 +30,10 @@ var sourceOnce sync.Once
 type Source struct {
 	cronWg sync.WaitGroup
 
-	publisher *kafka.Publisher
-	db        *sql.DB
-	cron      *cron.Cron
-	rs        *redsync.Redsync
+	producer kafka.Producer
+	db       *sql.DB
+	cron     *cron.Cron
+	rs       *redsync.Redsync
 
 	cronMap map[string]*CronConf
 
@@ -46,21 +46,18 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 		cronWg: sync.WaitGroup{},
 		cron:   cron.New(),
 	}
-	//sourceOnce.Do(func() {
-	//publisherMap := make(map[string]*kafka.Publisher, len(config.Sources))
-	publisher, err := kafka.NewPublisher(
-		kafka.PublisherConfig{
-			Broker:    config.Broker,
-			Username:  config.KafkaUser,
-			Password:  config.KafkaPassword,
-			Marshaler: kafka.DefaultMarshaler{},
+	publisher, err := kafka.NewSyncProducer(
+		&kafka.ProducerConfig{
+			Addr:     config.Broker,
+			Username: config.KafkaUser,
+			Password: config.KafkaPassword,
 		},
 	)
 	if err != nil {
 		log.Printf("failed to create publisher, err info: %v", err.Error())
 		return
 	}
-	source.publisher = publisher
+	source.producer = publisher
 
 	err = source.initCronMap(config)
 	if err != nil {
@@ -318,7 +315,7 @@ func (s *Source) listenTopicGroupIds(topic string) []string {
 	}()
 	newGroupIds := make([]string, 0)
 
-	groupIds, err := s.publisher.ListTopicGroupIds(topic)
+	groupIds, err := s.producer.ListTopicGroupIds()
 	if err != nil {
 		log.Printf("publisher listen topic group ids failed, err info: %s", err.Error())
 		return newGroupIds
@@ -603,16 +600,14 @@ func (s *Source) updateTask(tx *sql.Tx, topic string, groupIds []string, id stri
 }
 
 func (s *Source) packAndPublishMsg(topic string, messages ...*SyncMessage) error {
-	msgs := make([]*kafka.Message, len(messages), len(messages))
-	for i, message := range messages {
+	for _, message := range messages {
 		bytes, _ := json.Marshal(message)
-		msgs[i] = &kafka.Message{
-			UUID:     uuid.NewString(),
-			Metadata: nil,
-			Payload:  bytes,
+		if err := s.producer.ProduceWithKey(topic, []byte(uuid.NewString()), bytes); err != nil {
+			log.Printf("producer msg error %v", err.Error())
+			return err
 		}
 	}
-	return s.publisher.Publish(topic, msgs...)
+	return nil
 }
 
 func (s *Source) inArray(array []string, x string) bool {
@@ -628,5 +623,5 @@ func (s *Source) inArray(array []string, x string) bool {
 func (s *Source) Stop() {
 	s.db.Close()
 	s.cron.Stop()
-	s.publisher.Close()
+	s.producer.Close()
 }

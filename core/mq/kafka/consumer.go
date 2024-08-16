@@ -12,7 +12,7 @@ type ConsumerConfig struct {
 	Channel   string
 	ClientID  string
 	GroupID   string
-	User      string
+	UserName  string
 	Password  string
 	Mechanism string
 	Version   string
@@ -28,7 +28,7 @@ type Message struct {
 type MsqHandleFunc func(ctx context.Context, msg *Message) bool
 
 type Consumer interface {
-	transport.Server
-	RegisterHandles(MsqHandleFunc, ...string)
-	Start(ctx context.Context) error
+	transport.Server                          //跟着gin框架一起启动
+	RegisterHandles(MsqHandleFunc, ...string) //注册处理方法
+	Subscribe(ctx context.Context)            //开始处理消息，手动开启
 }

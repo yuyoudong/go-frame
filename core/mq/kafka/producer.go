@@ -8,7 +8,7 @@ type ProducerConfig struct {
 	RecSize   int
 }
 
-type SyncProducer interface {
+type Producer interface {
 	Produce(topic string, value []byte) error
 	ProduceWithKey(topic string, key []byte, value []byte) error
 	ListTopicGroupIds() ([]string, error)

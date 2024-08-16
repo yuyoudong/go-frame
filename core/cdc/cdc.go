@@ -2,7 +2,6 @@ package cdc
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/store/redis"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	_ "github.com/go-sql-driver/mysql"
 	"time"
 )
@@ -66,6 +65,3 @@ type SinkConf struct {
 	KafkaPassword string // 密码
 	ConsumerGroup string // 指定消费者组id
 }
-
-// HandlerFunc 自定义handler
-type HandlerFunc func(topic string, msg *kafka.Message) error

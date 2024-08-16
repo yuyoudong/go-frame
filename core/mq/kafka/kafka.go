@@ -1,9 +1,8 @@
-package consumer
+package kafka
 
 import (
 	"context"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/mq/kafka"
 	"github.com/Shopify/sarama"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/Shopify/sarama/otelsarama"
 	"go.opentelemetry.io/otel"
@@ -18,7 +17,7 @@ type kafkaConsumer struct {
 	autoCommit bool
 }
 
-func newKafkaConsumer(handle kafka.MsqHandleFunc, cfg *optionConfig) sarama.ConsumerGroupHandler {
+func newKafkaConsumer(handle MsqHandleFunc, cfg *optionConfig) sarama.ConsumerGroupHandler {
 	return &kafkaConsumer{
 		setup:   cfg.setup,
 		cleanup: cfg.cleanup,
@@ -31,7 +30,7 @@ func newKafkaConsumer(handle kafka.MsqHandleFunc, cfg *optionConfig) sarama.Cons
 				ctx = ctx2
 				defer span.End()
 			}
-			return handle(ctx, &kafka.Message{
+			return handle(ctx, &Message{
 				Topic:     message.Topic,
 				Key:       string(message.Key),
 				Value:     message.Value,

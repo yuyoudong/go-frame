@@ -1,12 +1,11 @@
-package producer
+package kafka
 
 import (
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/mq/kafka"
 	"github.com/IBM/sarama"
 	"time"
 )
 
-func NewSaramaConfig(c *kafka.ProducerConfig) *sarama.Config {
+func NewSaramaConfig(c *ProducerConfig) *sarama.Config {
 	conf := sarama.NewConfig()
 	conf.Producer.Timeout = 100 * time.Millisecond
 	if c.Mechanism != "" {

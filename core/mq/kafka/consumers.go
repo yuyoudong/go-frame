@@ -1,8 +1,7 @@
-package consumer
+package kafka
 
 import (
 	"context"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/mq/kafka"
 	"github.com/Shopify/sarama"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/Shopify/sarama/otelsarama"
 	"golang.org/x/sync/errgroup"
@@ -10,19 +9,8 @@ import (
 	"sync"
 )
 
-type MessageHandleBaseDef struct {
-	Topic  []string
-	Handle kafka.MsqHandleFunc
-}
-
-type MessageHandleDef struct {
-	Topic   []string
-	Handle  kafka.MsqHandleFunc
-	Options []Option
-}
-
 type consumerService struct {
-	conf    kafka.ConsumerConfig
+	conf    *ConsumerConfig
 	handles []MessageHandleDef
 
 	ctx             context.Context
@@ -32,19 +20,34 @@ type consumerService struct {
 	consumerClients []sarama.ConsumerGroup
 }
 
-func NewConsumerService(conf kafka.ConsumerConfig) kafka.Consumer {
+type MessageHandleDef struct {
+	Topic   []string
+	Handle  MsqHandleFunc
+	Options []Option
+}
+
+func NewConsumer(conf *ConsumerConfig) Consumer {
 	return &consumerService{
 		conf: conf,
 	}
 }
 
-func (s *consumerService) RegisterHandles(handles kafka.MsqHandleFunc, topics ...string) {
+func (s *consumerService) RegisterHandles(handles MsqHandleFunc, topics ...string) {
 	mh := MessageHandleDef{
 		Topic:   topics,
 		Handle:  handles,
 		Options: defaultOptions(),
 	}
 	s.handles = append(s.handles, mh)
+}
+
+func (s *consumerService) Subscribe(ctx context.Context) {
+	go func() {
+		if err := s.Start(ctx); err != nil {
+			log.Printf("failed to subscribe msg err info: %s", err.Error())
+			return
+		}
+	}()
 }
 
 func (s *consumerService) Start(ctx context.Context) error {
@@ -179,7 +182,7 @@ func (s *consumerService) getClient(options []Option) (sarama.ConsumerGroup, *op
 	config.Net.SASL.Mechanism = sarama.SASLTypePlaintext
 	config.Net.SASL.Version = sarama.SASLHandshakeV1
 	config.Net.SASL.Handshake = true
-	config.Net.SASL.User = s.conf.User
+	config.Net.SASL.User = s.conf.UserName
 	config.Net.SASL.Password = s.conf.Password
 	config.Consumer.Offsets.Initial = sarama.OffsetOldest
 	config.Consumer.Offsets.AutoCommit.Enable = false
