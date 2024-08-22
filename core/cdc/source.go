@@ -23,7 +23,7 @@ import (
 // 第一个占位符是库名，第二个占位符是表名
 const topicTemplate = `af.cdc.%s.%s`
 
-const cdcTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` VARCHAR(255) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;"
+const cdcTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` VARCHAR(255) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4  COLLATE=utf8mb4_unicode_ci;"
 
 var sourceOnce sync.Once
 
