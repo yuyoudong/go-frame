@@ -2,7 +2,7 @@ package kafkax
 
 type ProducerConfig struct {
 	Addr      string
-	Username  string
+	UserName  string
 	Password  string
 	Mechanism string
 	RecSize   int

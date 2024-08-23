@@ -36,7 +36,7 @@ func NewSaramaConfig(c *ProducerConfig) *sarama.Config {
 	if c.Mechanism != "" {
 		conf.Net.SASL.Enable = true
 		conf.Net.SASL.Mechanism = sarama.SASLMechanism(c.Mechanism)
-		conf.Net.SASL.User = c.Username
+		conf.Net.SASL.User = c.UserName
 		conf.Net.SASL.Password = c.Password
 		conf.Net.SASL.Handshake = true
 	}

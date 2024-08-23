@@ -49,7 +49,7 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	publisher, err := kafkax.NewSyncProducer(
 		&kafkax.ProducerConfig{
 			Addr:      config.Broker,
-			Username:  config.KafkaUser,
+			UserName:  config.KafkaUser,
 			Password:  config.KafkaPassword,
 			Mechanism: config.Mechanism,
 		},
