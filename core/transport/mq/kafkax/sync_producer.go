@@ -1,8 +1,10 @@
 package kafkax
 
 import (
+	"context"
 	"fmt"
 	"github.com/Shopify/sarama"
+	"github.com/avast/retry-go"
 	"github.com/pkg/errors"
 	"log"
 	"time"
@@ -107,6 +109,26 @@ func (p *SyncProducer) ProduceWithKey(topic string, key []byte, value []byte) er
 		Value: sarama.ByteEncoder(value),
 	}
 	_, _, err := p.producer.SendMessage(msg)
+	return err
+}
+
+func (p *SyncProducer) RetrySend(ctx context.Context, topic string, messageBody []byte) error {
+	err := retry.Do(
+		func() error {
+			return p.Produce(topic, messageBody)
+		},
+		retry.Attempts(5),
+		retry.Delay(5*time.Second),
+		retry.OnRetry(func(n uint, err error) {
+			if n > 0 {
+				log.Printf("failed to send topic %s, msg: %v, err: %v, retry %d times ...", topic, string(messageBody), err, n)
+			}
+		}),
+		retry.RetryIf(func(err error) bool { return err != nil }),
+		retry.MaxDelay(1*time.Second),
+		retry.Context(ctx),
+		retry.LastErrorOnly(true),
+	)
 	return err
 }
 
