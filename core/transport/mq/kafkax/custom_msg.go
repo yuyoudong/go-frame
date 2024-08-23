@@ -1,12 +1,31 @@
 package kafkax
 
-import "encoding/json"
+import (
+	"context"
+	"encoding/json"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+)
 
-type MsgContainer map[string]any
+type RawMessage map[string]any
+
+func NewRawMessage() RawMessage {
+	return make(map[string]any)
+}
+
+func (m *RawMessage) RawMessageInject(ctx context.Context) {
+	carrire := propagation.MapCarrier{}
+	otel.GetTextMapPropagator().Inject(ctx, carrire)
+}
+
+func (m *RawMessage) Marshal() []byte {
+	bts, _ := json.Marshal(m)
+	return bts
+}
 
 type CustomMessage struct {
-	Header  MsgContainer `json:"header"`
-	Payload MsgContainer `json:"payload"`
+	Header  RawMessage `json:"header"`
+	Payload RawMessage `json:"payload"`
 }
 
 func NewMessage(ms ...map[string]any) *CustomMessage {
