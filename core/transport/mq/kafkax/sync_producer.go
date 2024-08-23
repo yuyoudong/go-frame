@@ -98,6 +98,7 @@ func (p *SyncProducer) Produce(topic string, value []byte) error {
 		Key:   sarama.ByteEncoder(nil),
 		Value: sarama.ByteEncoder(value),
 	}
+	fmt.Printf("send topic %s, msg %s", topic, string(value))
 	_, _, err := p.producer.SendMessage(msg)
 	return err
 }
@@ -108,6 +109,7 @@ func (p *SyncProducer) ProduceWithKey(topic string, key []byte, value []byte) er
 		Key:   sarama.ByteEncoder(key),
 		Value: sarama.ByteEncoder(value),
 	}
+	fmt.Printf("send topic %s, key %s, msg %s", topic, string(key), string(value))
 	_, _, err := p.producer.SendMessage(msg)
 	return err
 }
