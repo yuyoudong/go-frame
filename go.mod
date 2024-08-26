@@ -33,6 +33,7 @@ require (
 	github.com/go-playground/validator/v10 v10.14.0
 	github.com/go-redsync/redsync/v4 v4.11.0
 	github.com/lestrrat-go/file-rotatelogs v2.4.0+incompatible
+	github.com/nsqio/go-nsq v1.1.0
 	github.com/pkg/errors v0.9.1
 	github.com/redis/go-redis/v9 v9.0.3
 	github.com/robfig/cron v1.2.0
