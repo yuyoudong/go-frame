@@ -27,15 +27,14 @@ func NewCodeF(code agcodes.Coder, format string, a ...interface{}) error {
 }
 
 func Code(err error) agcodes.Coder {
-
-	if err == nil {
-		return agcodes.CodeNil
-	}
 	if e, ok := err.(ICode); ok {
 		return e.Code()
 	}
 	if e, ok := err.(IUnwrap); ok {
 		return Code(e.Unwrap())
+	}
+	if err != nil {
+		return agcodes.New("Public.InternalError", "服务内部错误。", "", "", err.Error(), "")
 	}
 	return agcodes.CodeNil
 }
