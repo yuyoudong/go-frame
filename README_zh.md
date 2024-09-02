@@ -25,6 +25,7 @@ af-go-frame是基于Gin的一套轻量级 Go 微服务框架，包含大量微�
 * [Config](docs/component/config.md) ：支持多数据源方式，进行配置合并铺平，通过 Atomic 方式支持动态配置；
 * [Logger](docs/component/logger.md) ：标准日志接口，可方便集成三方 log 库，并可通过 fluentd 收集日志；
 * [Enum](docs/component/enum.md)：枚举接口，提供大量方法，可以减少很多代码
+* [Kafka](docs/transport/kafkax.md): 消息队列kafka接入
 
 
 ## 快速开始

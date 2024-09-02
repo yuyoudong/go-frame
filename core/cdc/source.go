@@ -602,7 +602,7 @@ func (s *Source) updateTask(tx *sql.Tx, topic string, groupIds []string, id stri
 func (s *Source) packAndPublishMsg(topic string, messages ...*SyncMessage) error {
 	for _, message := range messages {
 		bytes, _ := json.Marshal(message)
-		if err := s.producer.ProduceWithKey(topic, []byte(uuid.NewString()), bytes); err != nil {
+		if err := s.producer.SendWithKey(topic, []byte(uuid.NewString()), bytes); err != nil {
 			log.Printf("producer msg error %v", err.Error())
 			return err
 		}

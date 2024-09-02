@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-type SyncProducer struct {
+type syncProducer struct {
 	producer sarama.SyncProducer
 	admin    sarama.ClusterAdmin
 }
@@ -28,7 +28,7 @@ func NewSyncProducer(c *ProducerConfig) (p Producer, err error) {
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot create Kafka admin")
 	}
-	p = &SyncProducer{producer: producer, admin: admin}
+	p = &syncProducer{producer: producer, admin: admin}
 	return p, err
 }
 
@@ -48,7 +48,7 @@ func NewSaramaConfig(c *ProducerConfig) *sarama.Config {
 }
 
 // ListTopicGroupIds 列出指定topic下所有的group id
-func (p *SyncProducer) ListTopicGroupIds(topic string) ([]string, error) {
+func (p *syncProducer) ListTopicGroupIds(topic string) ([]string, error) {
 	groupIds := make([]string, 0)
 	//查询该topic下面的所有的新增groupID
 	consumerGroups, err := p.admin.ListConsumerGroups()
@@ -92,7 +92,7 @@ func (p *SyncProducer) ListTopicGroupIds(topic string) ([]string, error) {
 	return groupIds, nil
 }
 
-func (p *SyncProducer) Produce(topic string, value []byte) error {
+func (p *syncProducer) Send(topic string, value []byte) error {
 	msg := &sarama.ProducerMessage{
 		Topic: topic,
 		Key:   sarama.ByteEncoder(nil),
@@ -103,7 +103,7 @@ func (p *SyncProducer) Produce(topic string, value []byte) error {
 	return err
 }
 
-func (p *SyncProducer) ProduceWithKey(topic string, key []byte, value []byte) error {
+func (p *syncProducer) SendWithKey(topic string, key []byte, value []byte) error {
 	msg := &sarama.ProducerMessage{
 		Topic: topic,
 		Key:   sarama.ByteEncoder(key),
@@ -114,10 +114,10 @@ func (p *SyncProducer) ProduceWithKey(topic string, key []byte, value []byte) er
 	return err
 }
 
-func (p *SyncProducer) RetrySend(ctx context.Context, topic string, messageBody []byte) error {
+func (p *syncProducer) RetrySend(ctx context.Context, topic string, messageBody []byte) error {
 	err := retry.Do(
 		func() error {
-			return p.Produce(topic, messageBody)
+			return p.Send(topic, messageBody)
 		},
 		retry.Attempts(5),
 		retry.Delay(5*time.Second),
@@ -134,6 +134,6 @@ func (p *SyncProducer) RetrySend(ctx context.Context, topic string, messageBody 
 	return err
 }
 
-func (p *SyncProducer) Close() error {
+func (p *syncProducer) Close() error {
 	return p.producer.Close()
 }
