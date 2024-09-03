@@ -26,6 +26,7 @@ type ConsumerService struct {
 
 func NewNSQConsumer(c Config) *ConsumerService {
 	return &ConsumerService{
+		config:    c,
 		NSQConfig: nsq.NewConfig(),
 		cs:        make(map[string]*TopicHandler),
 	}
