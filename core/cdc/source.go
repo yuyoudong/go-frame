@@ -167,7 +167,7 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 	query := "SELECT %s FROM %s;"
 	stmt, err := s.db.Prepare(fmt.Sprintf(query, newColumn, table))
 	if err != nil {
-		log.Printf("failed to open stmt, err info: %v", err.Error())
+		log.Printf("failed to open stmt: %s, err info: %v", fmt.Sprintf(query, newColumn, table), err.Error())
 		return
 	}
 	source, err := stmt.Query()
