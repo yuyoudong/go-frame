@@ -36,6 +36,12 @@ func (c *ConsumerService) Register(topic string, cmd nsq.HandlerFunc) {
 	if err := c.create(topic); err != nil {
 		panic(err)
 	}
+	tp, ok := c.cs[topic]
+	if ok {
+		tp.consumer.AddHandler(cmd)
+		c.addConsumer(topic, cmd, tp.consumer)
+		return
+	}
 	if err := c.subscribe(topic, c.config.Channel, cmd); err != nil {
 		panic(err)
 	}
@@ -48,6 +54,7 @@ func (c *ConsumerService) subscribe(topic string, channel string, cmd nsq.Handle
 	}
 	// 定义 nsq 处理器
 	consumer.AddHandler(cmd)
+
 	// 连接 lookupd->nsqd
 	err = consumer.ConnectToNSQLookupd(c.config.LookupdHost)
 	if err != nil {
