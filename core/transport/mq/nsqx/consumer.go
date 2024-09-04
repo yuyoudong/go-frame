@@ -32,15 +32,10 @@ func NewNSQConsumer(c Config) *ConsumerService {
 	}
 }
 
+// Register 注册handler 暂不支持多个handler消费同一个topic
 func (c *ConsumerService) Register(topic string, cmd nsq.HandlerFunc) {
 	if err := c.create(topic); err != nil {
 		panic(err)
-	}
-	tp, ok := c.cs[topic]
-	if ok {
-		tp.consumer.AddHandler(cmd)
-		c.addConsumer(topic, cmd, tp.consumer)
-		return
 	}
 	if err := c.subscribe(topic, c.config.Channel, cmd); err != nil {
 		panic(err)
