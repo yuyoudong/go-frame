@@ -2,6 +2,7 @@ package cdc
 
 import (
 	"database/sql"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/mq/kafkax"
 	"encoding/json"
 	"fmt"
 	"github.com/pkg/errors"
@@ -12,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	"github.com/go-redsync/redsync/v4"
 	"github.com/go-redsync/redsync/v4/redis/goredis/v9"
 	"github.com/google/uuid"
@@ -23,17 +23,17 @@ import (
 // 第一个占位符是库名，第二个占位符是表名
 const topicTemplate = `af.cdc.%s.%s`
 
-const cdcTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` VARCHAR(255) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;"
+const cdcTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` VARCHAR(255) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4  COLLATE=utf8mb4_unicode_ci;"
 
 var sourceOnce sync.Once
 
 type Source struct {
 	cronWg sync.WaitGroup
 
-	publisher *kafka.Publisher
-	db        *sql.DB
-	cron      *cron.Cron
-	rs        *redsync.Redsync
+	producer kafkax.Producer
+	db       *sql.DB
+	cron     *cron.Cron
+	rs       *redsync.Redsync
 
 	cronMap map[string]*CronConf
 
@@ -46,27 +46,24 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 		cronWg: sync.WaitGroup{},
 		cron:   cron.New(),
 	}
-	//sourceOnce.Do(func() {
-	//publisherMap := make(map[string]*kafka.Publisher, len(config.Sources))
-	publisher, err := kafka.NewPublisher(
-		kafka.PublisherConfig{
-			Broker:    config.Broker,
-			Username:  config.KafkaUser,
+	publisher, err := kafkax.NewSyncProducer(
+		&kafkax.ProducerConfig{
+			Addr:      config.Broker,
+			UserName:  config.KafkaUser,
 			Password:  config.KafkaPassword,
-			Marshaler: kafka.DefaultMarshaler{},
+			Mechanism: config.Mechanism,
 		},
 	)
 	if err != nil {
 		log.Printf("failed to create publisher, err info: %v", err.Error())
 		return
 	}
-	source.publisher = publisher
+	source.producer = publisher
 
 	err = source.initCronMap(config)
 	if err != nil {
 		return
 	}
-	//})
 
 	source.commonDatabase = config.Sources.DB
 	source.commonSchema = config.Sources.Schema
@@ -170,7 +167,7 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 	query := "SELECT %s FROM %s;"
 	stmt, err := s.db.Prepare(fmt.Sprintf(query, newColumn, table))
 	if err != nil {
-		log.Printf("failed to open stmt, err info: %v", err.Error())
+		log.Printf("failed to open stmt: %s, err info: %v", fmt.Sprintf(query, newColumn, table), err.Error())
 		return
 	}
 	source, err := stmt.Query()
@@ -318,7 +315,7 @@ func (s *Source) listenTopicGroupIds(topic string) []string {
 	}()
 	newGroupIds := make([]string, 0)
 
-	groupIds, err := s.publisher.ListTopicGroupIds(topic)
+	groupIds, err := s.producer.ListTopicGroupIds(topic)
 	if err != nil {
 		log.Printf("publisher listen topic group ids failed, err info: %s", err.Error())
 		return newGroupIds
@@ -603,16 +600,14 @@ func (s *Source) updateTask(tx *sql.Tx, topic string, groupIds []string, id stri
 }
 
 func (s *Source) packAndPublishMsg(topic string, messages ...*SyncMessage) error {
-	msgs := make([]*kafka.Message, len(messages), len(messages))
-	for i, message := range messages {
+	for _, message := range messages {
 		bytes, _ := json.Marshal(message)
-		msgs[i] = &kafka.Message{
-			UUID:     uuid.NewString(),
-			Metadata: nil,
-			Payload:  bytes,
+		if err := s.producer.SendWithKey(topic, []byte(uuid.NewString()), bytes); err != nil {
+			log.Printf("producer msg error %v", err.Error())
+			return err
 		}
 	}
-	return s.publisher.Publish(topic, msgs...)
+	return nil
 }
 
 func (s *Source) inArray(array []string, x string) bool {
@@ -628,5 +623,5 @@ func (s *Source) inArray(array []string, x string) bool {
 func (s *Source) Stop() {
 	s.db.Close()
 	s.cron.Stop()
-	s.publisher.Close()
+	s.producer.Close()
 }
