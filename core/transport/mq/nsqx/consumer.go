@@ -32,9 +32,9 @@ func NewNSQConsumer(c Config) *ConsumerService {
 	}
 }
 
-func warpForLog(cmd nsq.HandlerFunc) nsq.HandlerFunc {
+func warpForLog(topic string, cmd nsq.HandlerFunc) nsq.HandlerFunc {
 	return func(msg *nsq.Message) error {
-		fmt.Printf("consumer addr: %s, msg: %v\n", msg.NSQDAddress, string(msg.Body))
+		fmt.Printf("consumer addr: %s, msg: %v\n", topic, string(msg.Body))
 		return cmd(msg)
 	}
 }
@@ -44,7 +44,7 @@ func (c *ConsumerService) Register(topic string, cmd nsq.HandlerFunc) {
 	if err := c.create(topic); err != nil {
 		panic(err)
 	}
-	if err := c.subscribe(topic, c.config.Channel, warpForLog(cmd)); err != nil {
+	if err := c.subscribe(topic, c.config.Channel, warpForLog(topic, cmd)); err != nil {
 		panic(err)
 	}
 }
