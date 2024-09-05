@@ -32,12 +32,19 @@ func NewNSQConsumer(c Config) *ConsumerService {
 	}
 }
 
+func warpForLog(cmd nsq.HandlerFunc) nsq.HandlerFunc {
+	return func(msg *nsq.Message) error {
+		fmt.Printf("consumer addr: %s, msg: %v\n", msg.NSQDAddress, string(msg.Body))
+		return cmd(msg)
+	}
+}
+
 // Register 注册handler 暂不支持多个handler消费同一个topic
 func (c *ConsumerService) Register(topic string, cmd nsq.HandlerFunc) {
 	if err := c.create(topic); err != nil {
 		panic(err)
 	}
-	if err := c.subscribe(topic, c.config.Channel, cmd); err != nil {
+	if err := c.subscribe(topic, c.config.Channel, warpForLog(cmd)); err != nil {
 		panic(err)
 	}
 }

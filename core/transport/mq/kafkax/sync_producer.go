@@ -98,7 +98,7 @@ func (p *syncProducer) Send(topic string, value []byte) error {
 		Key:   sarama.ByteEncoder(nil),
 		Value: sarama.ByteEncoder(value),
 	}
-	fmt.Printf("send topic %s, msg %s", topic, string(value))
+	fmt.Printf("send topic %s, msg %s\n", topic, string(value))
 	_, _, err := p.producer.SendMessage(msg)
 	return err
 }

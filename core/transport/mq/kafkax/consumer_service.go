@@ -2,6 +2,7 @@ package kafkax
 
 import (
 	"context"
+	"fmt"
 	"github.com/Shopify/sarama"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/Shopify/sarama/otelsarama"
 	"golang.org/x/sync/errgroup"
@@ -32,10 +33,17 @@ func NewConsumerService(conf *ConsumerConfig) Consumer {
 	}
 }
 
-func (s *consumerService) RegisterHandles(handles MsgHandleFunc, topics ...string) {
+func warpForLog(cmd MsgHandleFunc) MsgHandleFunc {
+	return func(ctx context.Context, msg *Message) bool {
+		fmt.Printf("consumer topic %s, msg: %v\n", msg.Topic, string(msg.Value))
+		return cmd(ctx, msg)
+	}
+}
+
+func (s *consumerService) RegisterHandles(handle MsgHandleFunc, topics ...string) {
 	mh := MessageHandleDef{
 		Topic:   topics,
-		Handle:  handles,
+		Handle:  warpForLog(handle),
 		Options: defaultOptions(),
 	}
 	s.handles = append(s.handles, mh)
