@@ -2,7 +2,6 @@ package cdc
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/store/redis"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
 	_ "github.com/go-sql-driver/mysql"
 	"time"
 )
@@ -13,6 +12,8 @@ type SourceConf struct {
 	Broker        string          // kafka 实例地址
 	KafkaUser     string          // 用户名
 	KafkaPassword string          // 密码
+	Mechanism     string          // SASL的认知机制，一般是铭文PLAIN
+	Version       string          // kafka的版本
 	ClientID      string          // 客户端id
 	RedisConfig   redis.RedisConf // redis配置，为了初始化分布式锁
 	Sources       Sources
@@ -64,8 +65,8 @@ type SinkConf struct {
 	Broker        string // kafka 实例地址
 	KafkaUser     string // 用户名
 	KafkaPassword string // 密码
+	Mechanism     string // SASL的认知机制，一般是铭文PLAIN
 	ConsumerGroup string // 指定消费者组id
+	ClientID      string // 客户端ID
+	Version       string // kafka version
 }
-
-// HandlerFunc 自定义handler
-type HandlerFunc func(topic string, msg *kafka.Message) error

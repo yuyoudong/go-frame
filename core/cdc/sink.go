@@ -2,50 +2,36 @@ package cdc
 
 import (
 	"context"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/confluentx/kafka"
-	"log"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/mq/kafkax"
 )
 
 type Sink struct {
-	subscriber *kafka.Subscriber
+	consumer kafkax.Consumer
 }
 
-func InitSink(config *SinkConf) (s *Sink, err error) {
-	subscriber, err := kafka.NewSubscriber(kafka.SubscriberConfig{
-		Broker:        config.Broker,
-		Username:      config.KafkaUser,
-		Password:      config.KafkaPassword,
-		Unmarshaler:   kafka.DefaultMarshaler{},
-		ConsumerGroup: config.ConsumerGroup,
+func InitSink(config *SinkConf) *Sink {
+	subscriber := kafkax.NewConsumerService(&kafkax.ConsumerConfig{
+		Addr:      config.Broker,
+		GroupID:   config.ConsumerGroup,
+		ClientID:  config.ClientID,
+		UserName:  config.KafkaUser,
+		Password:  config.KafkaPassword,
+		Mechanism: config.Mechanism,
+		Version:   config.Version,
 	})
-	if err != nil {
-		log.Printf("failed to new subscriber, err info: %s", err.Error())
-		return nil, err
-	}
-	sink := &Sink{subscriber: subscriber}
-
-	return sink, nil
+	return &Sink{consumer: subscriber}
 }
 
-func (s *Sink) ListenAndHandle(ctx context.Context, handlerMap map[string]HandlerFunc) (err error) {
-	for topic, handler := range handlerMap {
-		t := topic
-		h := handler
-		go func() {
-			messages, err := s.subscriber.Subscribe(ctx, t)
-			if err != nil {
-				log.Printf("failed to subscribe topic: %s, err info: %s", t, err.Error())
-				return
-			}
-			for message := range messages {
-				if err := h(t, message); err != nil {
-					log.Printf("failed to consume topic: %s, err info: %s", t, err.Error())
-					message.Nack()
-					return
-				}
-				message.Ack()
-			}
-		}()
-	}
-	return nil
+type MsgHandleFunc func(ctx context.Context, msg *kafkax.Message) error
+
+func (s *Sink) RegisterLocal(topic string, handler MsgHandleFunc) {
+	s.consumer.RegisterHandles(kafkax.Wrap(handler), topic)
+}
+
+func (s *Sink) Register(topic string, handler kafkax.MsgHandleFunc) {
+	s.consumer.RegisterHandles(handler, topic)
+}
+
+func (s *Sink) Start(ctx context.Context) error {
+	return s.consumer.Start(ctx)
 }
