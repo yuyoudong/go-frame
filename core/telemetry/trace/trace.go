@@ -37,9 +37,9 @@ const (
 
 // StartInternalSpan 内部方法调用
 func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
-	if c, ok := ctx.(*gin.Context); ok {
-		ctx = c.Request.Context()
-	}
+	//if c, ok := ctx.(*gin.Context); ok {
+	//	ctx = c.Request.Context()
+	//}
 	pc, file, linkNo, ok := runtime.Caller(1)
 	if !ok {
 		log.Error("start span error")
