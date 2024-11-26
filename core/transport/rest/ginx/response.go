@@ -10,11 +10,11 @@ import (
 const StatusCode = "StatusCode"
 
 type HttpError struct {
-	Code        string      `json:"code"`
-	Description string      `json:"description"`
-	Solution    string      `json:"solution,omitempty"`
-	Cause       string      `json:"cause,omitempty"`
-	Detail      interface{} `json:"detail,omitempty"`
+	Code        string      `json:"code" example:"task-center.Public.InternalError"`                //返回错误码，格式: 服务名.模块.错误
+	Description string      `json:"description" example:"内部错误" `                                    //错误描述
+	Solution    string      `json:"solution,omitempty" extensions:"!x-omitempty" example:"请联系内部人员"` //错误处理办法
+	Cause       string      `json:"cause,omitempty" extensions:"!x-omitempty"  example:"错误原因"`      //错误原因
+	Detail      interface{} `json:"detail,omitempty" extensions:"!x-omitempty"  example:"错误详情"`     //错误详情
 	Data        interface{} `json:"data,omitempty"`
 }
 
