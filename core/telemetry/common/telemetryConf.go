@@ -8,8 +8,12 @@ type TelemetryConf struct {
 	ServerVersion string `json:"serverVersion"`
 	TraceEnabled  bool   `json:"traceEnabled,string"`
 	// 审计日志的上报地址，例如 https://anyrobot.example.org/api/feed_ingester/v1/jobs/12d627fb523d7362/events
+	//
+	// Deprecated: 不再使用 telemetry 记录审计日志
 	AuditUrl string `json:"auditUrl"`
 	// 是否启用审计日志
+	//
+	// Deprecated: 不再使用 telemetry 记录审计日志
 	AuditEnabled bool `json:"auditEnabled,string"`
 }
 
