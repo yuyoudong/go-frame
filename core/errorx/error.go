@@ -1,4 +1,4 @@
-package error
+package errorx
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/errorx/agcodes"

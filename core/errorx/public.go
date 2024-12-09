@@ -1,4 +1,4 @@
-package error
+package errorx
 
 const (
 	publicPreCoder = "Basic.Public."
