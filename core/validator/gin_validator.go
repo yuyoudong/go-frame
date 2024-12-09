@@ -1,16 +1,10 @@
 package validator
 
 import (
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/errorx"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/validator/service"
-	"errors"
-	"github.com/gin-gonic/gin/binding"
-	"github.com/go-playground/validator/v10"
 	"reflect"
 	"strings"
 
-	log "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/rest/ginx"
 	"github.com/gin-gonic/gin"
 )
 
@@ -25,7 +19,7 @@ const (
 	ParamTypeBodyContentTypeForm = "form"
 )
 
-func Valid[T any](c *gin.Context) *T {
+func Valid[T any](c *gin.Context) (*T, error) {
 	t := new(T)
 	value := reflect.ValueOf(t)
 
@@ -79,7 +73,7 @@ func Valid[T any](c *gin.Context) *T {
 			}
 			switch p {
 			case ParamTypeBodyContentTypeJson:
-				validatorFunc = service.BindJsonAndValidV2
+				validatorFunc = service.BindJsonAndValid
 
 			case ParamTypeBodyContentTypeForm:
 				validatorFunc = service.BindFormAndValid
@@ -92,29 +86,8 @@ func Valid[T any](c *gin.Context) *T {
 		}
 
 		if _, err := validatorFunc(c, fieldValue.Addr().Interface()); err != nil {
-			log.Errorf("failed to binding req param, err: %v", err)
-			if errors.As(err, &service.ValidErrors{}) {
-				ginx.ResBadRequestJson(c, errorx.PublicInvalidParameter.Detail(err))
-				return nil
-			}
-			ginx.ResBadRequestJson(c, errorx.PublicInvalidParameterJson.Detail(err))
-			return nil
+			return nil, err
 		}
 	}
-	return value.Addr().Interface().(*T)
-}
-
-// BindStructAndValid parse and validate parameters in uri
-func BindStructAndValid(v interface{}) (bool, error) {
-	err := binding.Validator.ValidateStruct(v)
-	if err != nil {
-		validatorErrors, ok := err.(validator.ValidationErrors)
-		if !ok {
-			return false, err
-		}
-		trans, _ := uniTrans.FindTranslator("zh")
-		return false, genStructError(validatorErrors.Translate(trans))
-	}
-
-	return true, nil
+	return value.Addr().Interface().(*T), nil
 }

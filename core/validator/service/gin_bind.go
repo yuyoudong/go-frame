@@ -1,8 +1,6 @@
 package service
 
 import (
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/trace"
-	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/ar_trace"
 	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
@@ -11,12 +9,37 @@ import (
 	"strings"
 )
 
+// BindAndValid bind data from form and  validate
+func BindAndValid(c *gin.Context, v interface{}) (bool, error) {
+	var err error
+	b := binding.Default(c.Request.Method, c.ContentType())
+	switch b {
+	case binding.Query:
+		b = customQuery
+
+	case binding.Form:
+		b = customForm
+
+	case binding.FormMultipart:
+		b = customFormMultipart
+	}
+
+	err = b.Bind(c.Request, v)
+	if err != nil {
+		validatorErrors, ok := err.(validator.ValidationErrors)
+		if !ok {
+			return false, err
+		}
+
+		return false, genStructError(validatorErrors.Translate(getTrans(c)))
+	}
+
+	return true, nil
+}
+
 // BindFormAndValid parse and validate parameters in form-data
 func BindFormAndValid(c *gin.Context, v interface{}) (bool, error) {
-	newCtx := trace.StartSpan(c)
-	defer trace.End(newCtx)
-
-	if err := customForm.Bind(c, v); err != nil {
+	if err := c.ShouldBindWith(v, customForm); err != nil {
 		validatorErrors, ok := err.(validator.ValidationErrors)
 		if !ok {
 			return false, err
@@ -28,10 +51,7 @@ func BindFormAndValid(c *gin.Context, v interface{}) (bool, error) {
 
 // BindQueryAndValid parse and validate parameters in query
 func BindQueryAndValid(c *gin.Context, v interface{}) (bool, error) {
-	newCtx := trace.StartSpan(c)
-	defer trace.End(newCtx)
-
-	if err := customQuery.Bind(c, v); err != nil {
+	if err := c.ShouldBindWith(v, customQuery); err != nil {
 		validatorErrors, ok := err.(validator.ValidationErrors)
 		if !ok {
 			return false, err
@@ -43,9 +63,6 @@ func BindQueryAndValid(c *gin.Context, v interface{}) (bool, error) {
 
 // BindUriAndValid parse and validate parameters in uri
 func BindUriAndValid(c *gin.Context, v interface{}) (bool, error) {
-	newCtx := trace.StartSpan(c)
-	defer trace.End(newCtx)
-
 	err := c.ShouldBindUri(v)
 	if err != nil {
 		validatorErrors, ok := err.(validator.ValidationErrors)
@@ -59,10 +76,7 @@ func BindUriAndValid(c *gin.Context, v interface{}) (bool, error) {
 	return true, nil
 }
 
-func BindJsonAndValidV2(c *gin.Context, v interface{}) (bool, error) {
-	newCtx := trace.StartSpan(c)
-	defer trace.End(newCtx)
-
+func BindJsonAndValid(c *gin.Context, v interface{}) (bool, error) {
 	err := c.ShouldBindJSON(v)
 	if err != nil {
 		if validatorErrors, ok := err.(validator.ValidationErrors); ok {
@@ -103,23 +117,18 @@ func BindJsonAndValidV2(c *gin.Context, v interface{}) (bool, error) {
 	return true, nil
 }
 
-// BindUriAndValidByBatch parse and validate parameters in uri
-func BindUriAndValidByBatch(c *gin.Context, v interface{}) (bool, error) {
-	_, span := ar_trace.Tracer.Start(c, "BindUriAndValidByBatch")
-	defer span.End()
-	m := make(map[string][]string)
-	for _, v := range c.Params {
-		ids := strings.Split(v.Value, ",")
-		m[v.Key] = ids
-	}
-	err := binding.Uri.BindUri(m, v)
+// BindStructAndValid parse and validate parameters in uri
+func BindStructAndValid(v interface{}) (bool, error) {
+	err := binding.Validator.ValidateStruct(v)
 	if err != nil {
 		validatorErrors, ok := err.(validator.ValidationErrors)
 		if !ok {
 			return false, err
 		}
-		return false, genStructError(validatorErrors.Translate(getTrans(c)))
+		trans, _ := uniTrans.FindTranslator("zh")
+		return false, genStructError(validatorErrors.Translate(trans))
 	}
+
 	return true, nil
 }
 

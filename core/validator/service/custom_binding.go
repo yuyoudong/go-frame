@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"mime/multipart"
 	"net/http"
 	"reflect"
@@ -37,33 +36,6 @@ var (
 )
 
 type queryBinding struct{}
-
-func GetCustomBindValidator(c *gin.Context) binding.Binding {
-	b := binding.Default(c.Request.Method, c.ContentType())
-	switch b {
-	case binding.Query:
-		b = customQuery
-
-	case binding.Form:
-		b = customForm
-
-	case binding.FormMultipart:
-		b = customFormMultipart
-	}
-	return b
-}
-
-func GetQueryBinding() binding.Binding {
-	return customQuery
-}
-
-func GetFormBinding() binding.Binding {
-	return customForm
-}
-
-func GetFormMultiBinding() binding.Binding {
-	return customFormMultipart
-}
 
 func (queryBinding) Name() string {
 	return "query"
