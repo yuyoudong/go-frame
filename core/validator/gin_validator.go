@@ -91,3 +91,27 @@ func Valid[T any](c *gin.Context) (*T, error) {
 	}
 	return value.Addr().Interface().(*T), nil
 }
+
+// BindAndValid bind data from form and  validate
+func BindAndValid(c *gin.Context, v interface{}) (bool, error) {
+	return service.BindAndValid(c, v)
+}
+
+// BindFormAndValid parse and validate parameters in form-data
+func BindFormAndValid(c *gin.Context, v interface{}) (bool, error) {
+	return service.BindFormAndValid(c, v)
+}
+
+// BindQueryAndValid parse and validate parameters in query
+func BindQueryAndValid(c *gin.Context, v interface{}) (bool, error) {
+	return service.BindQueryAndValid(c, v)
+}
+
+// BindUriAndValid parse and validate parameters in uri
+func BindUriAndValid(c *gin.Context, v interface{}) (bool, error) {
+	return service.BindUriAndValid(c, v)
+}
+
+func BindJsonAndValid(c *gin.Context, v interface{}) (bool, error) {
+	return service.BindJsonAndValid(c, v)
+}
