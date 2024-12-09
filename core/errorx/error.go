@@ -25,7 +25,7 @@ func Module(preCode string) *ErrorCodeInfo {
 }
 
 // Solution 该方法还必须在Module方法之后
-func (e *ErrorCodeInfo) Solution(code, desc, cause, solution string) ErrorCodeInfo {
+func (e *ErrorCodeInfo) Solution(code, desc, cause, solution string) *ErrorCodeInfo {
 	if e.preCode == "" {
 		e.preCode = publicPreCoder
 		e.errorCodeMap = errorCodeMap
@@ -39,16 +39,16 @@ func (e *ErrorCodeInfo) Solution(code, desc, cause, solution string) ErrorCodeIn
 		panic(fmt.Sprintf("error code is not allowed to repeat, code: %s", e.code))
 	}
 	e.errorCodeMap[code] = *e
-	return *e
+	return e
 }
 
 // Cause 该方法还必须在Module方法之后
-func (e *ErrorCodeInfo) Cause(code, desc, cause string) ErrorCodeInfo {
+func (e *ErrorCodeInfo) Cause(code, desc, cause string) *ErrorCodeInfo {
 	return e.Solution(code, desc, cause, "")
 }
 
 // Description 该方法还必须在Module方法之后
-func (e *ErrorCodeInfo) Description(code, desc string) ErrorCodeInfo {
+func (e *ErrorCodeInfo) Description(code, desc string) *ErrorCodeInfo {
 	return e.Solution(code, desc, "", "")
 }
 
