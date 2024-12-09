@@ -1,18 +1,23 @@
+// Copyright 2014 Manu Martinez-Almeida. All rights reserved.
+// Use of this source code is governed by a MIT style
+// license that can be found in the LICENSE file.
+
 package service
 
 import (
-	log "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"github.com/gin-gonic/gin/binding"
 	"mime/multipart"
 	"net/http"
 	"reflect"
 	"strconv"
 	"strings"
 	"time"
+
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/log"
+	"github.com/gin-gonic/gin/binding"
 )
 
 var (
@@ -33,16 +38,39 @@ var (
 
 type queryBinding struct{}
 
+func GetCustomBindValidator(c *gin.Context) binding.Binding {
+	b := binding.Default(c.Request.Method, c.ContentType())
+	switch b {
+	case binding.Query:
+		b = customQuery
+
+	case binding.Form:
+		b = customForm
+
+	case binding.FormMultipart:
+		b = customFormMultipart
+	}
+	return b
+}
+
+func GetQueryBinding() binding.Binding {
+	return customQuery
+}
+
+func GetFormBinding() binding.Binding {
+	return customForm
+}
+
+func GetFormMultiBinding() binding.Binding {
+	return customFormMultipart
+}
+
 func (queryBinding) Name() string {
 	return "query"
 }
 
-func (queryBinding) Bind(c *gin.Context, obj any) error {
-	values := c.Request.URL.Query()
-	//添加路劲参数
-	for _, v := range c.Params {
-		values.Set(v.Key, v.Value)
-	}
+func (queryBinding) Bind(req *http.Request, obj any) error {
+	values := req.URL.Query()
 	if err := mapForm(obj, values); err != nil {
 		return err
 	}
@@ -58,19 +86,14 @@ func (formBinding) Name() string {
 	return "form"
 }
 
-func (formBinding) Bind(c *gin.Context, obj any) error {
-	if err := c.Request.ParseForm(); err != nil {
+func (formBinding) Bind(req *http.Request, obj any) error {
+	if err := req.ParseForm(); err != nil {
 		return err
 	}
-	//添加路劲参数
-	for _, v := range c.Params {
-		c.Request.Form.Set(v.Key, v.Value)
-	}
-
-	if err := c.Request.ParseMultipartForm(defaultMemory); err != nil && !errors.Is(err, http.ErrNotMultipart) {
+	if err := req.ParseMultipartForm(defaultMemory); err != nil && !errors.Is(err, http.ErrNotMultipart) {
 		return err
 	}
-	if err := mapForm(obj, c.Request.Form); err != nil {
+	if err := mapForm(obj, req.Form); err != nil {
 		return err
 	}
 	return validate(obj)
@@ -80,16 +103,11 @@ func (formMultipartBinding) Name() string {
 	return "multipart/form-data"
 }
 
-func (formMultipartBinding) Bind(c *gin.Context, obj any) error {
-	if err := c.Request.ParseMultipartForm(defaultMemory); err != nil {
+func (formMultipartBinding) Bind(req *http.Request, obj any) error {
+	if err := req.ParseMultipartForm(defaultMemory); err != nil {
 		return err
 	}
-	//添加路劲参数
-	for _, v := range c.Params {
-		c.Request.MultipartForm.Value[v.Key] = []string{v.Value}
-	}
-
-	if err := mappingByPtr(obj, (*multipartRequest)(c.Request), "form"); err != nil {
+	if err := mappingByPtr(obj, (*multipartRequest)(req), "form"); err != nil {
 		return err
 	}
 

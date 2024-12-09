@@ -1,7 +1,11 @@
-package service
+package validator
 
 import (
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/errorx"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/validator/service"
 	"errors"
+	"github.com/gin-gonic/gin/binding"
+	"github.com/go-playground/validator/v10"
 	"reflect"
 	"strings"
 
@@ -64,10 +68,10 @@ func Valid[T any](c *gin.Context) *T {
 		var validatorFunc func(c *gin.Context, v interface{}) (bool, error)
 		switch paramType {
 		case ParamTypeUri:
-			validatorFunc = BindUriAndValid
+			validatorFunc = service.BindUriAndValid
 
 		case ParamTypeQuery:
-			validatorFunc = BindQueryAndValid
+			validatorFunc = service.BindQueryAndValid
 
 		case ParamTypeBody:
 			if len(p) < 1 {
@@ -75,10 +79,10 @@ func Valid[T any](c *gin.Context) *T {
 			}
 			switch p {
 			case ParamTypeBodyContentTypeJson:
-				validatorFunc = BindJsonAndValidV2
+				validatorFunc = service.BindJsonAndValidV2
 
 			case ParamTypeBodyContentTypeForm:
-				validatorFunc = BindFormAndValid
+				validatorFunc = service.BindFormAndValid
 
 			default:
 				panic("not support param type")
@@ -89,13 +93,28 @@ func Valid[T any](c *gin.Context) *T {
 
 		if _, err := validatorFunc(c, fieldValue.Addr().Interface()); err != nil {
 			log.Errorf("failed to binding req param, err: %v", err)
-			if errors.As(err, &ValidErrors{}) {
-				ginx.ResBadRequestJson(c, errorcode.Detail(errorcode.PublicInvalidParameter, err))
+			if errors.As(err, &service.ValidErrors{}) {
+				ginx.ResBadRequestJson(c, errorx.PublicInvalidParameter.Detail(err))
 				return nil
 			}
-			ginx.ResBadRequestJson(c, errorcode.Desc(errorcode.PublicInvalidParameterJson))
+			ginx.ResBadRequestJson(c, errorx.PublicInvalidParameterJson.Detail(err))
 			return nil
 		}
 	}
 	return value.Addr().Interface().(*T)
+}
+
+// BindStructAndValid parse and validate parameters in uri
+func BindStructAndValid(v interface{}) (bool, error) {
+	err := binding.Validator.ValidateStruct(v)
+	if err != nil {
+		validatorErrors, ok := err.(validator.ValidationErrors)
+		if !ok {
+			return false, err
+		}
+		trans, _ := uniTrans.FindTranslator("zh")
+		return false, genStructError(validatorErrors.Translate(trans))
+	}
+
+	return true, nil
 }

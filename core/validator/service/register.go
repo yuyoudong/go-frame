@@ -145,3 +145,7 @@ func FindTagName(c reflect.StructField, tagName string) string {
 	}
 	return ts[0]
 }
+
+func GetUniTrans() *ut.UniversalTranslator {
+	return uniTrans
+}

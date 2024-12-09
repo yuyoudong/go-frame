@@ -1,7 +1,6 @@
 package service
 
 import (
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/validator"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
@@ -77,7 +76,7 @@ func IsBindError(c *gin.Context, err error) (bool, error) {
 	for i := range sliceValidatorErrors {
 		validatorErrors = nil
 		if errors.As(sliceValidatorErrors[i], &validatorErrors) {
-			zhTranslator, _ := validator.uniTrans.GetTranslator("zh")
+			zhTranslator, _ := uniTrans.GetTranslator("zh")
 			for _, err := range genStructError(validatorErrors.Translate(zhTranslator)) {
 				errs = append(errs, err)
 			}
