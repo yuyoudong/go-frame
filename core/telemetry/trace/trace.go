@@ -53,6 +53,18 @@ func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
 	return newCtx, span
 }
 
+func StartSpan(ctx context.Context) context.Context {
+	pc, file, linkNo, ok := runtime.Caller(1)
+	if !ok {
+		log.Error("start span error")
+	}
+	funcPaths := strings.Split(runtime.FuncForPC(pc).Name(), "/")
+	spanName := funcPaths[len(funcPaths)-1]
+	newCtx, span := ar_trace.Tracer.Start(ctx, spanName)
+	span.SetAttributes(attribute.String("func path", fmt.Sprintf("%s:%v", file, linkNo)))
+	return newCtx
+}
+
 // StartServerSpan 接口层调用时使用
 func StartServerSpan(c *gin.Context) (ctx context.Context, span trace.Span) {
 	newCtx := context.Background()
@@ -105,6 +117,10 @@ func StartProducerSpan(ctx context.Context) (context.Context, trace.Span) {
 func EndSpan(ctx context.Context, err error) {
 	span := trace.SpanFromContext(ctx)
 	TelemetrySpanEnd(span, err)
+}
+
+func End(ctx context.Context) {
+	trace.SpanFromContext(ctx).End()
 }
 
 // TelemetrySpanEnd 关闭span
