@@ -2,6 +2,7 @@ package trace
 
 import (
 	"crypto/tls"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry"
 	"fmt"
 	"net/http"
 	"runtime"
@@ -25,7 +26,6 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 
 	log "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/common"
 )
 
 const (
@@ -196,7 +196,7 @@ func NewOTELHttpClientParam(timeout time.Duration, transport *http.Transport) *h
 }
 
 // InitTracer 初始化trace
-func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvider {
+func InitTracer(tc *telemetry.TelemetryConf, instance string) *sdktrace.TracerProvider {
 	if tc.TraceEnabled {
 		public.SetServiceInfo(tc.ServerName, tc.ServerVersion, "")
 

@@ -2,12 +2,12 @@ package log
 
 import (
 	"context"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry"
 	"fmt"
 	"sync"
 	"time"
 
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/common"
 	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/ar_log"
 	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/public"
 	"devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/resource"
@@ -57,7 +57,7 @@ func WithContext(ctx context.Context) log {
 }
 
 // InitLogger
-func InitLogger(cs zapx.LogConfigs, tc *common.TelemetryConf) {
+func InitLogger(cs zapx.LogConfigs, tc *telemetry.TelemetryConf) {
 	if logObj != nil {
 		return
 	}
@@ -77,7 +77,7 @@ func InitLogger(cs zapx.LogConfigs, tc *common.TelemetryConf) {
 
 }
 
-func initARLog(config *common.TelemetryConf) spanLog.Logger {
+func initARLog(config *telemetry.TelemetryConf) spanLog.Logger {
 	// ARLogger 程序日志记录器，使用异步发送模式，无返回值。
 	//spanLog.AllLevel
 	var ARLogger = spanLog.NewSamplerLogger(spanLog.WithSample(1.0), spanLog.WithLevel(getLogLevel(config.LogLevel)))
@@ -105,21 +105,21 @@ func initARLog(config *common.TelemetryConf) spanLog.Logger {
 // getLogLevel Log配置转换为spanlog配置，默认不填的日志级别为error
 func getLogLevel(level string) int {
 	switch level {
-	case common.ALL:
+	case telemetry.ALL:
 		return spanLog.AllLevel
-	case common.TRACE:
+	case telemetry.TRACE:
 		return spanLog.TraceLevel
-	case common.DEBUG:
+	case telemetry.DEBUG:
 		return spanLog.DebugLevel
-	case common.ERROR:
+	case telemetry.ERROR:
 		return spanLog.ErrorLevel
-	case common.FATAL:
+	case telemetry.FATAL:
 		return spanLog.FatalLevel
-	case common.WARN:
+	case telemetry.WARN:
 		return spanLog.WarnLevel
-	case common.INFO:
+	case telemetry.INFO:
 		return spanLog.InfoLevel
-	case common.OFF:
+	case telemetry.OFF:
 		return spanLog.OffLevel
 	default:
 		return spanLog.ErrorLevel
