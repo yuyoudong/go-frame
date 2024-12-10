@@ -196,7 +196,7 @@ func NewOTELHttpClientParam(timeout time.Duration, transport *http.Transport) *h
 }
 
 // InitTracer 初始化trace
-func InitTracer(tc *telemetry.TelemetryConf, instance string) *sdktrace.TracerProvider {
+func InitTracer(tc *telemetry.Config, instance string) *sdktrace.TracerProvider {
 	if tc.TraceEnabled {
 		public.SetServiceInfo(tc.ServerName, tc.ServerVersion, "")
 

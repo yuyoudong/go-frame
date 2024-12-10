@@ -57,7 +57,7 @@ func WithContext(ctx context.Context) log {
 }
 
 // InitLogger
-func InitLogger(cs zapx.LogConfigs, tc *telemetry.TelemetryConf) {
+func InitLogger(cs zapx.LogConfigs, tc *telemetry.Config) {
 	if logObj != nil {
 		return
 	}
@@ -77,7 +77,7 @@ func InitLogger(cs zapx.LogConfigs, tc *telemetry.TelemetryConf) {
 
 }
 
-func initARLog(config *telemetry.TelemetryConf) spanLog.Logger {
+func initARLog(config *telemetry.Config) spanLog.Logger {
 	// ARLogger 程序日志记录器，使用异步发送模式，无返回值。
 	//spanLog.AllLevel
 	var ARLogger = spanLog.NewSamplerLogger(spanLog.WithSample(1.0), spanLog.WithLevel(getLogLevel(config.LogLevel)))
