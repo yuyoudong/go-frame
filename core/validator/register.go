@@ -36,5 +36,29 @@ func registerCustomValidatorObjects() {
 			},
 			TranslationFunc: EnumTranslation,
 		},
+		{
+			Tag:           "ValidateSnowflakeID",
+			ValidatorFunc: ValidateSnowflakeID,
+			Trans: map[string]string{
+				"zh": "{0}只支持雪花Id的正整数输入",
+				"en": "{0}只支持雪花Id的正整数输入",
+			},
+		},
+		{
+			Tag:           "VerifyXssString",
+			ValidatorFunc: VerifyXssString,
+			Trans: map[string]string{
+				"zh": "{0}不支持insert、drop、delete等输入",
+				"en": "{0}不支持insert、drop、delete等输入",
+			},
+		},
+		{
+			Tag:           "VerifyHost",
+			ValidatorFunc: VerifyHost,
+			Trans: map[string]string{
+				"zh": "{0}不符合规范",
+				"en": "{0}不符合规范",
+			},
+		},
 	}
 }

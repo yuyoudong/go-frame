@@ -3,6 +3,7 @@ package validator
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/enum"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/log"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/utils"
 	"fmt"
 	"github.com/go-playground/validator/v10"
 	"reflect"
@@ -128,4 +129,38 @@ func VerifyTimeString(fl validator.FieldLevel) bool {
 	f := fl.Field().String()
 	compile := regexp.MustCompile("^\\d{2}:\\d{2}$")
 	return compile.Match([]byte(f))
+}
+
+// ValidateSnowflakeID 雪花ID结构验证器
+func ValidateSnowflakeID(fl validator.FieldLevel) bool {
+	// 雪花ID的结构验证逻辑
+	value := fl.Field().String()
+	n, err := strconv.ParseInt(value, 10, 64)
+	if err != nil || n <= 0 {
+		return false
+	}
+	return true
+}
+
+func VerifyXssString(fl validator.FieldLevel) bool {
+	// can be empty
+	f := fl.Field().String()
+	f = strings.TrimSpace(f)
+	f = utils.XssEscape(f)
+	fl.Field().SetString(f)
+	return true
+}
+
+func VerifyHost(fl validator.FieldLevel) bool {
+	f := fl.Field().String()
+	if regexp.MustCompile("^[0-9a-zA-Z\\n\\n]([-.\\\\w]*[0-9a-zA-Z])*$").Match([]byte(f)) {
+		return true //url
+	}
+	if regexp.MustCompile("^(?:(?:1[0-9][0-9]\\\\.)|(?:2[0-4][0-9]\\\\.)|(?:25[0-5]\\\\.)|(?:[1-9][0-9]\\\\.)|(?:[0-9]\\\\.)){3}(?:(?:1[0-9][0-9])|(?:2[0-4][0-9])|(?:25[0-5])|(?:[1-9][0-9])|(?:[0-9]))").Match([]byte(f)) {
+		return true //ipv4
+	}
+	if regexp.MustCompile("\\b(?:[a-fA-F0-9]{1,4}:){7}[a-fA-F0-9]{1,4}\\b").Match([]byte(f)) {
+		return true //ipv6
+	}
+	return false
 }
