@@ -60,5 +60,10 @@ func registerCustomValidatorObjects() {
 				"en": "{0}不符合规范",
 			},
 		},
+		{
+			Tag:           "TrimSpace",
+			ValidatorFunc: TrimSpace,
+			Trans:         map[string]string{},
+		},
 	}
 }
