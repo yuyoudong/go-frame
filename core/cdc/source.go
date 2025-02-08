@@ -170,6 +170,7 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 		log.Printf("failed to open stmt: %s, err info: %v", fmt.Sprintf(query, newColumn, table), err.Error())
 		return
 	}
+	defer stmt.Close()
 	source, err := stmt.Query()
 	if err != nil {
 		log.Printf("failed to query cron cdc_task, topic: %s, table: %s, err info: %s", topic, table, err.Error())
@@ -584,6 +585,7 @@ func (s *Source) updateTask(tx *sql.Tx, topic string, groupIds []string, id stri
 	if err != nil {
 		return err
 	}
+	defer stmt.Close()
 
 	// 转化参数
 	args := []interface{}{id, updatedAt, topic}
