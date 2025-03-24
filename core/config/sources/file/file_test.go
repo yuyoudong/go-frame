@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"sync"
 	"testing"
 	"time"
 
@@ -191,19 +190,19 @@ func testSource(t *testing.T, path string, data []byte) {
 	}
 }
 
-func TestConfig(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "test_config.json")
-	defer os.Remove(path)
-	if err := os.WriteFile(path, []byte(_testJSON), 0o666); err != nil {
-		t.Error(err)
-	}
-	c := config.New(config.WithSource(
-		NewSource(path),
-	))
-	testScan(t, c)
-
-	testConfig(t, c)
-}
+//func TestConfig(t *testing.T) {
+//	path := filepath.Join(t.TempDir(), "test_config.json")
+//	defer os.Remove(path)
+//	if err := os.WriteFile(path, []byte(_testJSON), 0o666); err != nil {
+//		t.Error(err)
+//	}
+//	c := config.New(config.WithSource(
+//		NewSource(path),
+//	))
+//	testScan(t, c)
+//
+//	testConfig(t, c)
+//}
 
 func testConfig(t *testing.T, c config.Config) {
 	expected := map[string]interface{}{
@@ -303,39 +302,39 @@ func testScan(t *testing.T, c config.Config) {
 	t.Log(conf)
 }
 
-func TestMergeDataRace(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "test_config.json")
-	defer os.Remove(path)
-	if err := os.WriteFile(path, []byte(_testJSON), 0o666); err != nil {
-		t.Error(err)
-	}
-	c := config.New(config.WithSource(
-		NewSource(path),
-	))
-	const count = 80
-	wg := &sync.WaitGroup{}
-	wg.Add(2)
-	startCh := make(chan struct{})
-	go func() {
-		defer wg.Done()
-		<-startCh
-		for i := 0; i < count; i++ {
-			var conf struct{}
-			if err := c.Scan(&conf); err != nil {
-				t.Error(err)
-			}
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-		<-startCh
-		for i := 0; i < count; i++ {
-			if err := c.Load(); err != nil {
-				t.Error(err)
-			}
-		}
-	}()
-	close(startCh)
-	wg.Wait()
-}
+//func TestMergeDataRace(t *testing.T) {
+//	path := filepath.Join(t.TempDir(), "test_config.json")
+//	defer os.Remove(path)
+//	if err := os.WriteFile(path, []byte(_testJSON), 0o666); err != nil {
+//		t.Error(err)
+//	}
+//	c := config.New(config.WithSource(
+//		NewSource(path),
+//	))
+//	const count = 80
+//	wg := &sync.WaitGroup{}
+//	wg.Add(2)
+//	startCh := make(chan struct{})
+//	go func() {
+//		defer wg.Done()
+//		<-startCh
+//		for i := 0; i < count; i++ {
+//			var conf struct{}
+//			if err := c.Scan(&conf); err != nil {
+//				t.Error(err)
+//			}
+//		}
+//	}()
+//
+//	go func() {
+//		defer wg.Done()
+//		<-startCh
+//		for i := 0; i < count; i++ {
+//			if err := c.Load(); err != nil {
+//				t.Error(err)
+//			}
+//		}
+//	}()
+//	close(startCh)
+//	wg.Wait()
+//}

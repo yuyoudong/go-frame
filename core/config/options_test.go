@@ -1,13 +1,14 @@
 package config
 
 import (
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"reflect"
 	"strings"
 	"testing"
 )
 
 func TestDefaultDecoder(t *testing.T) {
-	src := &KeyValue{
+	src := &sources.KeyValue{
 		Key:    "service",
 		Value:  []byte("config"),
 		Format: "",
@@ -21,7 +22,7 @@ func TestDefaultDecoder(t *testing.T) {
 		t.Fatal(`target is not equal to map[string]interface{}{"service": "config"}`)
 	}
 
-	src = &KeyValue{
+	src = &sources.KeyValue{
 		Key:    "service.name.alias",
 		Value:  []byte("2233"),
 		Format: "",

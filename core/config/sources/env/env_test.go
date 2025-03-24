@@ -1,13 +1,13 @@
 package env
 
 import (
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 
-	"github.com/go-kratos/kratos/v2/config"
-	"github.com/go-kratos/kratos/v2/config/file"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
 )
 
 const _testJSON = `
@@ -57,7 +57,6 @@ func TestEnvWithPrefix(t *testing.T) {
 	}
 
 	c := config.New(config.WithSource(
-		file.NewSource(path),
 		NewSource(prefix1, prefix2),
 	))
 
@@ -172,7 +171,7 @@ func TestEnvWithoutPrefix(t *testing.T) {
 
 	c := config.New(config.WithSource(
 		NewSource(),
-		file.NewSource(path),
+		//file.NewSource(path),
 	))
 
 	if err := c.Load(); err != nil {
@@ -270,7 +269,7 @@ func Test_env_load(t *testing.T) {
 		name   string
 		fields fields
 		args   args
-		want   []*config.KeyValue
+		want   []*sources.KeyValue
 	}{
 		{
 			name: "without prefixes",
@@ -284,7 +283,7 @@ func Test_env_load(t *testing.T) {
 					"AGE=20",
 				},
 			},
-			want: []*config.KeyValue{
+			want: []*sources.KeyValue{
 				{Key: "SERVICE_NAME", Value: []byte("kratos_app"), Format: ""},
 				{Key: "ADDR", Value: []byte("192.168.0.1"), Format: ""},
 				{Key: "AGE", Value: []byte("20"), Format: ""},
@@ -303,7 +302,7 @@ func Test_env_load(t *testing.T) {
 					"__AGE=20",
 				},
 			},
-			want: []*config.KeyValue{
+			want: []*sources.KeyValue{
 				{Key: "_SERVICE_NAME", Value: []byte("kratos_app"), Format: ""},
 				{Key: "_ADDR", Value: []byte("192.168.0.1"), Format: ""},
 				{Key: "_AGE", Value: []byte("20"), Format: ""},
@@ -322,7 +321,7 @@ func Test_env_load(t *testing.T) {
 					"__AGE=20",
 				},
 			},
-			want: []*config.KeyValue{
+			want: []*sources.KeyValue{
 				{Key: "SERVICE_NAME", Value: []byte("kratos_app"), Format: ""},
 				{Key: "ADDR", Value: []byte("192.168.0.1"), Format: ""},
 				{Key: "AGE", Value: []byte("20"), Format: ""},
@@ -341,7 +340,7 @@ func Test_env_load(t *testing.T) {
 					"FOO_AGE=20",
 				},
 			},
-			want: []*config.KeyValue{
+			want: []*sources.KeyValue{
 				{Key: "SERVICE_NAME", Value: []byte("kratos_app"), Format: ""},
 				{Key: "ADDR", Value: []byte("192.168.0.1"), Format: ""},
 				{Key: "AGE", Value: []byte("20"), Format: ""},

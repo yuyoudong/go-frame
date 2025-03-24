@@ -2,6 +2,7 @@ package main
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources/env"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources/file"
 	"fmt"
@@ -36,7 +37,7 @@ type LogConfigs struct {
 }
 
 func InitSources(paths ...string) {
-	sources := make([]config.Source, len(paths)+1)
+	sources := make([]sources.Source, len(paths)+1)
 	sources[0] = env.NewSource()
 	for i, path := range paths {
 		sources[i+1] = file.NewSource(path)

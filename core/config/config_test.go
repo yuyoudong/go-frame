@@ -1,6 +1,7 @@
 package config
 
 import (
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"errors"
 	"reflect"
 	"testing"
@@ -68,16 +69,16 @@ func newTestJSONSource(data string) *testJSONSource {
 	return &testJSONSource{data: data, sig: make(chan struct{}), err: make(chan struct{})}
 }
 
-func (p *testJSONSource) Load() ([]*KeyValue, error) {
-	kv := &KeyValue{
+func (p *testJSONSource) Load() ([]*sources.KeyValue, error) {
+	kv := &sources.KeyValue{
 		Key:    "json",
 		Value:  []byte(p.data),
 		Format: "json",
 	}
-	return []*KeyValue{kv}, nil
+	return []*sources.KeyValue{kv}, nil
 }
 
-func (p *testJSONSource) Watch() (Watcher, error) {
+func (p *testJSONSource) Watch() (sources.Watcher, error) {
 	return newTestWatcher(p.sig, p.err), nil
 }
 
@@ -87,11 +88,11 @@ type testWatcher struct {
 	exit chan struct{}
 }
 
-func newTestWatcher(sig, err chan struct{}) Watcher {
+func newTestWatcher(sig, err chan struct{}) sources.Watcher {
 	return &testWatcher{sig: sig, err: err, exit: make(chan struct{})}
 }
 
-func (w *testWatcher) Next() ([]*KeyValue, error) {
+func (w *testWatcher) Next() ([]*sources.KeyValue, error) {
 	select {
 	case <-w.sig:
 		return nil, nil
@@ -129,7 +130,7 @@ func TestConfig(t *testing.T) {
 
 	jSource := newTestJSONSource(_testJSON)
 	opts := options{
-		sources:  []Source{jSource},
+		sources:  []sources.Source{jSource},
 		decoder:  defaultDecoder,
 		resolver: defaultResolver,
 	}

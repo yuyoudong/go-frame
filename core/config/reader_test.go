@@ -1,6 +1,7 @@
 package config
 
 import (
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"fmt"
 	"reflect"
 	"testing"
@@ -14,7 +15,7 @@ func TestReader_Merge(t *testing.T) {
 		ok  bool
 	)
 	opts := options{
-		decoder: func(kv *KeyValue, v map[string]interface{}) error {
+		decoder: func(kv *sources.KeyValue, v map[string]interface{}) error {
 			if codec := encoding.GetCodec(kv.Format); codec != nil {
 				return codec.Unmarshal(kv.Value, &v)
 			}
@@ -23,7 +24,7 @@ func TestReader_Merge(t *testing.T) {
 		resolver: defaultResolver,
 	}
 	r := newReader(opts)
-	err = r.Merge(&KeyValue{
+	err = r.Merge(&sources.KeyValue{
 		Key:    "a",
 		Value:  []byte("bad"),
 		Format: "json",
@@ -32,7 +33,7 @@ func TestReader_Merge(t *testing.T) {
 		t.Fatal(`err is nil`)
 	}
 
-	err = r.Merge(&KeyValue{
+	err = r.Merge(&sources.KeyValue{
 		Key:    "b",
 		Value:  []byte(`{"nice": "boat", "x": 1}`),
 		Format: "json",
@@ -52,7 +53,7 @@ func TestReader_Merge(t *testing.T) {
 		t.Fatal(`vvv is not equal to "boat"`)
 	}
 
-	err = r.Merge(&KeyValue{
+	err = r.Merge(&sources.KeyValue{
 		Key:    "b",
 		Value:  []byte(`{"x": 2}`),
 		Format: "json",
@@ -75,7 +76,7 @@ func TestReader_Merge(t *testing.T) {
 
 func TestReader_Value(t *testing.T) {
 	opts := options{
-		decoder: func(kv *KeyValue, v map[string]interface{}) error {
+		decoder: func(kv *sources.KeyValue, v map[string]interface{}) error {
 			if codec := encoding.GetCodec(kv.Format); codec != nil {
 				return codec.Unmarshal(kv.Value, &v)
 			}
@@ -93,11 +94,11 @@ a:
 `
 	tests := []struct {
 		name string
-		kv   KeyValue
+		kv   sources.KeyValue
 	}{
 		{
 			name: "json value",
-			kv: KeyValue{
+			kv: sources.KeyValue{
 				Key:    "config",
 				Value:  []byte(`{"a": {"b": {"X": 1, "Y": "lol", "z": true}}}`),
 				Format: "json",
@@ -105,7 +106,7 @@ a:
 		},
 		{
 			name: "yaml value",
-			kv: KeyValue{
+			kv: sources.KeyValue{
 				Key:    "config",
 				Value:  []byte(ymlval),
 				Format: "yaml",
@@ -183,7 +184,7 @@ a:
 func TestReader_Source(t *testing.T) {
 	var err error
 	opts := options{
-		decoder: func(kv *KeyValue, v map[string]interface{}) error {
+		decoder: func(kv *sources.KeyValue, v map[string]interface{}) error {
 			if codec := encoding.GetCodec(kv.Format); codec != nil {
 				return codec.Unmarshal(kv.Value, &v)
 			}
@@ -192,7 +193,7 @@ func TestReader_Source(t *testing.T) {
 		resolver: defaultResolver,
 	}
 	r := newReader(opts)
-	err = r.Merge(&KeyValue{
+	err = r.Merge(&sources.KeyValue{
 		Key:    "b",
 		Value:  []byte(`{"a": {"b": {"X": 1}}}`),
 		Format: "json",

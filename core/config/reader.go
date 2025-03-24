@@ -2,6 +2,7 @@ package config
 
 import (
 	"bytes"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"encoding/gob"
 	"encoding/json"
@@ -16,7 +17,7 @@ import (
 
 // Reader is config reader.
 type Reader interface {
-	Merge(...*KeyValue) error
+	Merge(...*sources.KeyValue) error
 	Value(string) (Value, bool)
 	Source() ([]byte, error)
 	Resolve() error
@@ -36,7 +37,7 @@ func newReader(opts options) Reader {
 	}
 }
 
-func (r *reader) Merge(kvs ...*KeyValue) error {
+func (r *reader) Merge(kvs ...*sources.KeyValue) error {
 	r.lock.Lock()
 	merged, err := cloneMap(r.values)
 	r.lock.Unlock()

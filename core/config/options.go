@@ -1,6 +1,7 @@
 package config
 
 import (
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/encoding"
 	"fmt"
 	"regexp"
@@ -8,7 +9,7 @@ import (
 )
 
 // Decoder is config decoder.
-type Decoder func(*KeyValue, map[string]interface{}) error
+type Decoder func(*sources.KeyValue, map[string]interface{}) error
 
 // Resolver resolve placeholder in config.
 type Resolver func(map[string]interface{}) error
@@ -17,13 +18,13 @@ type Resolver func(map[string]interface{}) error
 type Option func(*options)
 
 type options struct {
-	sources  []Source
+	sources  []sources.Source
 	decoder  Decoder
 	resolver Resolver
 }
 
 // WithSource with config source.
-func WithSource(s ...Source) Option {
+func WithSource(s ...sources.Source) Option {
 	return func(o *options) {
 		o.sources = s
 	}
@@ -49,7 +50,7 @@ func WithResolver(r Resolver) Option {
 
 // defaultDecoder decode config from source KeyValue
 // to target map[string]interface{} using src.Format codec.
-func defaultDecoder(src *KeyValue, target map[string]interface{}) error {
+func defaultDecoder(src *sources.KeyValue, target map[string]interface{}) error {
 	if src.Format == "" {
 		// expand key "aaa.bbb" into map[aaa]map[bbb]interface{}
 		keys := strings.Split(src.Key, ".")

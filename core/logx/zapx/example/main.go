@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources/env"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources/file"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
@@ -28,9 +29,9 @@ func init() {
 	}
 }
 
-//InitSources init config source, with env
+// InitSources init config source, with env
 func InitSources(paths ...string) {
-	sources := make([]config.Source, len(paths)+1)
+	sources := make([]sources.Source, len(paths)+1)
 	sources[0] = env.NewSource()
 	for i, path := range paths {
 		sources[i+1] = file.NewSource(path)
@@ -38,7 +39,7 @@ func InitSources(paths ...string) {
 	config.Init(sources...)
 }
 
-//WriteSyncer 自定义的WriteSyncer, 如果需要其他的参数,可以在配置中增加
+// WriteSyncer 自定义的WriteSyncer, 如果需要其他的参数,可以在配置中增加
 func WriteSyncer() zapcore.WriteSyncer {
 	// check file path, create file if not exists
 	destination := pwd + "/error.log"
