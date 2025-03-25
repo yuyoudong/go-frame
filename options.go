@@ -24,7 +24,6 @@ type options struct {
 	registrarTimeout time.Duration
 	stopTimeout      time.Duration
 	servers          []transport.Server
-	components       []Component
 }
 
 type Option func(o *options)
@@ -81,9 +80,4 @@ func RegistrarTimeout(t time.Duration) Option {
 // StopTimeout with app stop timeout.
 func StopTimeout(t time.Duration) Option {
 	return func(o *options) { o.stopTimeout = t }
-}
-
-// Components with Component slice
-func Components(cs ...Component) Option {
-	return func(o *options) { o.components = cs }
 }
