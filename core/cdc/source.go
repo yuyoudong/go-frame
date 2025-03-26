@@ -328,6 +328,7 @@ func (s *Source) listenTopicGroupIds(topic string) []string {
 		log.Printf("publisher query topic group ids failed, topic: %s, err info: %s", "topic", err.Error())
 		return newGroupIds
 	}
+	defer rows.Close()
 
 	groupsInDB := make(map[string]struct{}, 0)
 	for rows.Next() {
@@ -400,6 +401,8 @@ func (s *Source) dispatchCron() {
 					log.Printf("failed to query db, err info: %v\n", err.Error())
 					return
 				}
+				defer countRows.Close()
+
 				var count int64
 				for countRows.Next() {
 					countRows.Scan(&count)
