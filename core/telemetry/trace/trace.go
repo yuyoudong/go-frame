@@ -2,6 +2,7 @@ package trace
 
 import (
 	"crypto/tls"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry"
 	"fmt"
 	"net/http"
 	"runtime"
@@ -25,7 +26,6 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 
 	log "devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
-	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/telemetry/common"
 )
 
 const (
@@ -51,6 +51,18 @@ func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
 	newCtx, span := ar_trace.Tracer.Start(ctx, spanName, trace.WithSpanKind(trace.SpanKindInternal))
 	span.SetAttributes(attribute.String(FUNC_PATH, fmt.Sprintf("%s:%v", file, linkNo)))
 	return newCtx, span
+}
+
+func StartSpan(ctx context.Context) context.Context {
+	pc, file, linkNo, ok := runtime.Caller(1)
+	if !ok {
+		log.Error("start span error")
+	}
+	funcPaths := strings.Split(runtime.FuncForPC(pc).Name(), "/")
+	spanName := funcPaths[len(funcPaths)-1]
+	newCtx, span := ar_trace.Tracer.Start(ctx, spanName)
+	span.SetAttributes(attribute.String("func path", fmt.Sprintf("%s:%v", file, linkNo)))
+	return newCtx
 }
 
 // StartServerSpan 接口层调用时使用
@@ -105,6 +117,10 @@ func StartProducerSpan(ctx context.Context) (context.Context, trace.Span) {
 func EndSpan(ctx context.Context, err error) {
 	span := trace.SpanFromContext(ctx)
 	TelemetrySpanEnd(span, err)
+}
+
+func End(ctx context.Context) {
+	trace.SpanFromContext(ctx).End()
 }
 
 // TelemetrySpanEnd 关闭span
@@ -180,7 +196,7 @@ func NewOTELHttpClientParam(timeout time.Duration, transport *http.Transport) *h
 }
 
 // InitTracer 初始化trace
-func InitTracer(tc *common.TelemetryConf, instance string) *sdktrace.TracerProvider {
+func InitTracer(tc *telemetry.Config, instance string) *sdktrace.TracerProvider {
 	if tc.TraceEnabled {
 		public.SetServiceInfo(tc.ServerName, tc.ServerVersion, "")
 
