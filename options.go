@@ -11,9 +11,8 @@ import (
 )
 
 type options struct {
-	id   string
-	name string
-
+	id        string
+	name      string
 	endpoints []*url.URL
 
 	ctx  context.Context
