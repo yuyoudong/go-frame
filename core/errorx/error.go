@@ -11,45 +11,49 @@ var errorCodeMap = make(map[string]ErrorCodeInfo)
 
 type errorCode map[string]ErrorCodeInfo
 
-type ErrorCodeInfo struct {
-	code         string
-	description  string
-	cause        string
-	solution     string
+type Module struct {
 	preCode      string
 	errorCodeMap errorCode
 }
 
-func Module(preCode string) *ErrorCodeInfo {
-	return &ErrorCodeInfo{preCode: preCode, errorCodeMap: errorCodeMap}
+func New(preCode string) *Module {
+	return &Module{preCode: preCode, errorCodeMap: errorCodeMap}
 }
 
 // Solution 该方法还必须在Module方法之后
-func (e *ErrorCodeInfo) Solution(code, desc, cause, solution string) *ErrorCodeInfo {
-	if e.preCode == "" {
-		e.preCode = publicPreCoder
-		e.errorCodeMap = errorCodeMap
+func (m *Module) Solution(code, desc, cause, solution string) *ErrorCodeInfo {
+	e := &ErrorCodeInfo{}
+	if m.preCode == "" {
+		m.preCode = publicPreCoder
+		m.errorCodeMap = errorCodeMap
 	}
-	e.code = e.preCode + code
+	e.code = m.preCode + code
 	e.description = desc
 	e.cause = cause
 	e.solution = solution
 	//append
-	if _, ok := e.errorCodeMap[code]; ok {
+	if _, ok := m.errorCodeMap[code]; ok {
 		panic(fmt.Sprintf("error code is not allowed to repeat, code: %s", e.code))
 	}
-	e.errorCodeMap[code] = *e
+	m.errorCodeMap[code] = *e
 	return e
 }
 
 // Cause 该方法还必须在Module方法之后
-func (e *ErrorCodeInfo) Cause(code, desc, cause string) *ErrorCodeInfo {
-	return e.Solution(code, desc, cause, "")
+func (m *Module) Cause(code, desc, cause string) *ErrorCodeInfo {
+	return m.Solution(code, desc, cause, "")
 }
 
 // Description 该方法还必须在Module方法之后
-func (e *ErrorCodeInfo) Description(code, desc string) *ErrorCodeInfo {
-	return e.Solution(code, desc, "", "")
+func (m *Module) Description(code, desc string) *ErrorCodeInfo {
+	return m.Solution(code, desc, "", "")
+}
+
+type ErrorCodeInfo struct {
+	code        string
+	description string
+	cause       string
+	solution    string
 }
 
 func (e *ErrorCodeInfo) Error() string {
@@ -65,13 +69,7 @@ func (e *ErrorCodeInfo) Detail(err any, args ...any) error {
 }
 
 func (e *ErrorCodeInfo) newCoder(errCode string, err any, args ...any) error {
-	errInfo, ok := e.errorCodeMap[errCode]
-	if !ok {
-		errInfo = e.errorCodeMap[PublicInternalError.code]
-		errCode = PublicInternalError.code
-	}
-
-	desc := errInfo.description
+	desc := e.description
 	if len(args) > 0 {
 		desc = FormatDescription(desc, args...)
 	}
@@ -79,7 +77,7 @@ func (e *ErrorCodeInfo) newCoder(errCode string, err any, args ...any) error {
 		err = struct{}{}
 	}
 
-	coder := agcodes.New(errCode, desc, errInfo.cause, errInfo.solution, err, "")
+	coder := agcodes.New(errCode, desc, e.cause, e.solution, err, "")
 	return agerrors.NewCode(coder)
 }
 
