@@ -7,6 +7,10 @@ import (
 	"regexp"
 )
 
+const (
+	publicPreCoder = "Basic.Public."
+)
+
 var errorCodeMap = make(map[string]ErrorCodeInfo)
 
 type errorCode map[string]ErrorCodeInfo
