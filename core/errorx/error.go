@@ -7,52 +7,6 @@ import (
 	"regexp"
 )
 
-const (
-	publicPreCoder = "Basic.Public."
-)
-
-var errorCodeMap = make(map[string]ErrorCodeInfo)
-
-type errorCode map[string]ErrorCodeInfo
-
-type Module struct {
-	preCode      string
-	errorCodeMap errorCode
-}
-
-func New(preCode string) *Module {
-	return &Module{preCode: preCode, errorCodeMap: errorCodeMap}
-}
-
-// Solution 该方法还必须在Module方法之后
-func (m *Module) Solution(code, desc, cause, solution string) *ErrorCodeInfo {
-	e := &ErrorCodeInfo{}
-	if m.preCode == "" {
-		m.preCode = publicPreCoder
-		m.errorCodeMap = errorCodeMap
-	}
-	e.code = m.preCode + code
-	e.description = desc
-	e.cause = cause
-	e.solution = solution
-	//append
-	if _, ok := m.errorCodeMap[code]; ok {
-		panic(fmt.Sprintf("error code is not allowed to repeat, code: %s", e.code))
-	}
-	m.errorCodeMap[code] = *e
-	return e
-}
-
-// Cause 该方法还必须在Module方法之后
-func (m *Module) Cause(code, desc, cause string) *ErrorCodeInfo {
-	return m.Solution(code, desc, cause, "")
-}
-
-// Description 该方法还必须在Module方法之后
-func (m *Module) Description(code, desc string) *ErrorCodeInfo {
-	return m.Solution(code, desc, "", "")
-}
-
 type ErrorCodeInfo struct {
 	code        string
 	description string
@@ -60,8 +14,8 @@ type ErrorCodeInfo struct {
 	solution    string
 }
 
-func (e *ErrorCodeInfo) Error() string {
-	return e.Desc().Error()
+func (e *ErrorCodeInfo) Err() error {
+	return e.newCoder(e.code, nil)
 }
 
 func (e *ErrorCodeInfo) Desc(args ...any) error {
