@@ -12,11 +12,15 @@ const (
 	LOCAL_TIME_FORMAT = "2006-01-02 15:04:05"
 )
 
-type Time struct {
+type StringTime struct {
 	time.Time
 }
 
-func (t Time) MarshalJSON() ([]byte, error) {
+func NowStringTime() *StringTime {
+	return &StringTime{Time: time.Now()}
+}
+
+func (t StringTime) MarshalJSON() ([]byte, error) {
 	if t.IsZero() {
 		return []byte{}, nil
 	}
@@ -24,7 +28,7 @@ func (t Time) MarshalJSON() ([]byte, error) {
 	return utils.StringToBytes(fmt.Sprintf("\"%s\"", t.Format(LOCAL_TIME_FORMAT))), nil
 }
 
-func (t *Time) UnmarshalJSON(data []byte) error {
+func (t *StringTime) UnmarshalJSON(data []byte) error {
 	str := string(data)
 	if str == "null" {
 		return nil
@@ -32,20 +36,20 @@ func (t *Time) UnmarshalJSON(data []byte) error {
 
 	str = strings.Trim(str, "\"")
 	val, err := time.Parse(LOCAL_TIME_FORMAT, str)
-	*t = Time{val}
+	*t = StringTime{val}
 	return err
 }
 
-func (t *Time) Scan(value interface{}) error {
+func (t *StringTime) Scan(value interface{}) error {
 	val, ok := value.(time.Time)
 	if ok {
-		*t = Time{val}
+		*t = StringTime{val}
 		return nil
 	}
 	return fmt.Errorf("can not convert %v to timestamp", value)
 }
 
-func (t Time) Value() (driver.Value, error) {
+func (t StringTime) Value() (driver.Value, error) {
 	if t.IsZero() {
 		return nil, nil
 	}
