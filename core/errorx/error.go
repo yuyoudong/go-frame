@@ -3,6 +3,7 @@ package errorx
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/errorx/agcodes"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/errorx/agerrors"
+	"errors"
 	"fmt"
 	"regexp"
 )
@@ -37,6 +38,25 @@ func (e *ErrorCodeInfo) newCoder(errCode string, err any, args ...any) error {
 
 	coder := agcodes.New(errCode, desc, e.cause, e.solution, err, "")
 	return agerrors.NewCode(coder)
+}
+
+// IsCode  判断是不是errorcode error
+func IsCode(err error) bool {
+	_, ok := err.(*agerrors.Error)
+	return ok
+}
+
+// Is 比较两个err是不是同一个err
+func Is(erra, errb error) bool {
+	a, aok := erra.(*agerrors.Error)
+	b, bok := errb.(*agerrors.Error)
+	if !aok && !bok {
+		return errors.Is(erra, errb)
+	}
+	if aok && bok {
+		return a.Code() == b.Code()
+	}
+	return false
 }
 
 // FormatDescription replace the placeholder in coder.Description
