@@ -18,7 +18,7 @@ func NowIntegerTime() *IntegerTime {
 
 func (t IntegerTime) MarshalJSON() ([]byte, error) {
 	if t.IsZero() {
-		return []byte{}, nil
+		return []byte("0"), nil
 	}
 
 	// return StringToBytes(fmt.Sprintf("\"%s\"", t.Format(constant.LOCAL_TIME_FORMAT))), nil
