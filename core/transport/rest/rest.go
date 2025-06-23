@@ -5,8 +5,8 @@ import (
 	"net/http"
 )
 
-func RegisterALLToInternal(engine *gin.Engine, routesInfo gin.RoutesInfo) {
-	for _, route := range routesInfo {
+func RegisterALLToInternal(engine *gin.Engine) {
+	for _, route := range engine.Routes() {
 		path := insertString(route.Path, "/internal", 4)
 		switch route.Method {
 		case http.MethodGet:
