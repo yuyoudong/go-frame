@@ -1,4 +1,4 @@
-package  {{ .PackageName}}
+package  {{.PackageName}}
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/rest/ginx"
