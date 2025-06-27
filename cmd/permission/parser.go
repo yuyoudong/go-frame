@@ -30,8 +30,26 @@ type ProjectParser struct {
 }
 
 type PermissionAnnotation struct {
-	RouterCmt     string `json:"router_cmt"`
-	PermissionCmt string `json:"permission_cmt"`
+	RouterCmt     string   `json:"router_cmt"`
+	PermissionCmt []string `json:"permission_cmt"`
+}
+
+func (p *PermissionAnnotation) routerTags() []string {
+	rs := strings.SplitAfter(p.RouterCmt, RouterTag)
+	rts := strings.Split(rs[1], " ")
+	rts = lo.Filter(rts, func(item string, index int) bool { return item != "" })
+	return rts
+}
+
+func (p *PermissionAnnotation) permissionTags() (results [][]string) {
+	for i := range p.PermissionCmt {
+		ps := strings.SplitAfter(p.PermissionCmt[i], PermissionTag)
+		pts := strings.Split(ps[1], " ")
+		pts = lo.Filter(pts, func(item string, index int) bool { return item != "" })
+
+		results = append(results, pts)
+	}
+	return results
 }
 
 type PermissionResource struct {
@@ -107,33 +125,32 @@ func (p *ProjectParser) ReadAnnotationSlice(filePath string) ([]*PermissionResou
 			if len(routerCmts) > 0 && len(permissionCmts) > 0 {
 				pa := &PermissionAnnotation{
 					RouterCmt:     routerCmts[0],
-					PermissionCmt: permissionCmts[0],
+					PermissionCmt: permissionCmts,
 				}
-				annos = append(annos, pa.parseCmt(p.ServiceName, p.BaseRoute))
+				annos = append(annos, pa.parseCmt(p.ServiceName, p.BaseRoute)...)
 			}
 		}
 	}
 	return annos, nil
 }
 
-func (p *PermissionAnnotation) parseCmt(serviceName, baseRoute string) *PermissionResource {
+func (p *PermissionAnnotation) parseCmt(serviceName, baseRoute string) (results []*PermissionResource) {
 	//routerTag
-	rs := strings.SplitAfter(p.RouterCmt, RouterTag)
-	rts := strings.Split(rs[1], " ")
-	rts = lo.Filter(rts, func(item string, index int) bool { return item != "" })
-	//permissionTag
-	ps := strings.SplitAfter(p.PermissionCmt, PermissionTag)
-	pts := strings.Split(ps[1], " ")
-	pts = lo.Filter(pts, func(item string, index int) bool { return item != "" })
+	rts := p.routerTags()
+	ptss := p.permissionTags()
 
-	return &PermissionResource{
-		ServiceName:    serviceName,
-		Path:           baseRoute + strings.TrimSpace(rts[0]),
-		Method:         strings.ToUpper(strings.Trim(rts[1], "[]")),
-		Action:         pts[0],
-		PermissionName: pts[1],
-		Scope:          pts[2],
+	for i := range ptss {
+		pts := ptss[i]
+		results = append(results, &PermissionResource{
+			ServiceName:    serviceName,
+			Path:           baseRoute + strings.TrimSpace(rts[0]),
+			Method:         strings.ToUpper(strings.Trim(rts[1], "[]")),
+			Action:         pts[0],
+			PermissionName: pts[1],
+			Scope:          pts[2],
+		})
 	}
+	return results
 }
 
 func WriteTemplate(tmpl *template.Template, app any, filePath string) error {
