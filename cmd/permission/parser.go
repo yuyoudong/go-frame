@@ -143,7 +143,7 @@ func (p *PermissionAnnotation) parseCmt(serviceName, baseRoute string) (results 
 		pts := ptss[i]
 		results = append(results, &PermissionResource{
 			ServiceName:    serviceName,
-			Path:           baseRoute + strings.TrimSpace(rts[0]),
+			Path:           baseRoute + replaceMatcher(strings.TrimSpace(rts[0])),
 			Method:         strings.ToUpper(strings.Trim(rts[1], "[]")),
 			PermissionName: pts[0],
 			Action:         pts[1],
@@ -160,4 +160,11 @@ func WriteTemplate(tmpl *template.Template, app any, filePath string) error {
 		return err
 	}
 	return tmpl.Execute(destFile, app)
+}
+
+// replaceMatcher 将匹配{}换:， 当前只支持这种简单的匹配
+func replaceMatcher(p string) string {
+	p = strings.ReplaceAll(p, "}", "")
+	p = strings.ReplaceAll(p, "{", ":")
+	return p
 }

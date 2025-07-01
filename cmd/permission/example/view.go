@@ -7,7 +7,7 @@ func ExampleController() {
 }
 
 // PostExampleController
-// @Router  /api/data-view/v1/form_view   POST
+// @Router  /api/data-view/v1/form_view/{id}   POST
 // @Permission 管理逻辑视图 管理   全部
 // @Permission 管理数据质量 管理   全部
 func PostExampleController() {
