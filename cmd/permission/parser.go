@@ -145,8 +145,8 @@ func (p *PermissionAnnotation) parseCmt(serviceName, baseRoute string) (results 
 			ServiceName:    serviceName,
 			Path:           baseRoute + strings.TrimSpace(rts[0]),
 			Method:         strings.ToUpper(strings.Trim(rts[1], "[]")),
-			Action:         pts[0],
-			PermissionName: pts[1],
+			PermissionName: pts[0],
+			Action:         pts[1],
 			Scope:          pts[2],
 		})
 	}
