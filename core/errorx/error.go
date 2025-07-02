@@ -15,6 +15,10 @@ type ErrorCodeInfo struct {
 	solution    string
 }
 
+func (e *ErrorCodeInfo) GetCode() string {
+	return e.code
+}
+
 func (e *ErrorCodeInfo) Err() error {
 	return e.newCoder(e.code, nil)
 }
