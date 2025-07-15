@@ -29,10 +29,10 @@ func (m *Module) Solution(code, desc, cause, solution string) *ErrorCodeInfo {
 	e.cause = cause
 	e.solution = solution
 	//append
-	if _, ok := m.errorCodeMap[code]; ok {
+	if _, ok := m.errorCodeMap[e.code]; ok {
 		panic(fmt.Sprintf("error code is not allowed to repeat, code: %s", e.code))
 	}
-	m.errorCodeMap[code] = *e
+	m.errorCodeMap[e.code] = *e
 	return e
 }
 

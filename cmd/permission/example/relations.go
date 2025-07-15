@@ -36,9 +36,18 @@ func init(){
     
     permissionResources = append(permissionResources, &PermissionResource{
     	ServiceName:    "data-view",
-    	Path:           "/api/data-view/v1/form_view",
+    	Path:           "/api/data-view/v1/form_view/:id",
     	Method:         "POST",
     	PermissionName: "管理逻辑视图",
+    	Action:         "管理",
+    	Scope:          "全部",
+    })
+    
+    permissionResources = append(permissionResources, &PermissionResource{
+    	ServiceName:    "data-view",
+    	Path:           "/api/data-view/v1/form_view/:id",
+    	Method:         "POST",
+    	PermissionName: "管理数据质量",
     	Action:         "管理",
     	Scope:          "全部",
     })
