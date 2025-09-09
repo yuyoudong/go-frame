@@ -2,16 +2,14 @@ package options
 
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/store/gormx"
-	"errors"
-	"fmt"
 	"gorm.io/gorm"
-	"strings"
 )
 
 // DBOptions defines options for  database.
 type DBOptions struct {
 	DBType                string `json:"dbtype,omitempty"                   mapstructure:"db-type"`
 	Host                  string `json:"host,omitempty"                     mapstructure:"host"`
+	Port                  string `json:"port,omitempty"                     mapstructure:"port"`
 	Username              string `json:"username,omitempty"                 mapstructure:"username"`
 	Password              string `json:"password"                           mapstructure:"password"`
 	Database              string `json:"database"                           mapstructure:"database"`
@@ -27,14 +25,10 @@ type DBOptions struct {
 
 // NewClient create mysql store with the given config.
 func (o *DBOptions) NewClient() (*gorm.DB, error) {
-	hosts := strings.Split(o.Host, ":")
-	if len(hosts) != 2 {
-		return nil, errors.New(fmt.Sprintf("invalid host %v", o.Host))
-	}
 	opts := gormx.Options{
 		DriverName:            o.DBType,
-		Host:                  hosts[0],
-		Port:                  hosts[1],
+		Host:                  o.Host,
+		Port:                  o.Port,
 		Username:              o.Username,
 		Password:              o.Password,
 		DBName:                o.Database,
