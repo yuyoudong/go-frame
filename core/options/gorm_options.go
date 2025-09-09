@@ -3,6 +3,7 @@ package options
 import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/store/gormx"
 	"gorm.io/gorm"
+	"strings"
 )
 
 // DBOptions defines options for  database.
@@ -26,7 +27,7 @@ type DBOptions struct {
 // NewClient create mysql store with the given config.
 func (o *DBOptions) NewClient() (*gorm.DB, error) {
 	opts := gormx.Options{
-		DriverName:            o.DBType,
+		DriverName:            strings.ToLower(o.DBType),
 		Host:                  o.Host,
 		Port:                  o.Port,
 		Username:              o.Username,
