@@ -7,9 +7,20 @@ import (
 	"sync"
 )
 
-var (
-	once sync.Once
-)
+var onceDict map[string]*sync.Once
+
+func init() {
+	onceDict = make(map[string]*sync.Once)
+}
+
+func getOnce(dbName string) *sync.Once {
+	once, ok := onceDict[dbName]
+	if !ok {
+		once = &sync.Once{}
+		onceDict[dbName] = once
+	}
+	return once
+}
 
 func ReleaseFunc(client *gorm.DB) func() {
 	return func() {
@@ -18,13 +29,14 @@ func ReleaseFunc(client *gorm.DB) func() {
 }
 
 func NewOnce(e Options) (client *gorm.DB, err error) {
+	once := getOnce(e.DBName)
 	executed := false
 	once.Do(func() {
 		executed = true
 		client, err = New(e)
 	})
 	if !executed {
-		err = fmt.Errorf("db client has created")
+		err = fmt.Errorf("db %v client has created", e.DBName)
 	}
 	return client, err
 }
