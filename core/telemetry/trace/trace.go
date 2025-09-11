@@ -195,6 +195,17 @@ func NewOTELHttpClientParam(timeout time.Duration, transport *http.Transport) *h
 	}
 }
 
+func ReleaseFunc(tracerProvider *sdktrace.TracerProvider) func() {
+	if tracerProvider == nil {
+		return func() {}
+	}
+	return func() {
+		if err := tracerProvider.Shutdown(context.Background()); err != nil {
+			panic(err)
+		}
+	}
+}
+
 // InitTracer 初始化trace
 func InitTracer(tc *telemetry.Config, instance string) *sdktrace.TracerProvider {
 	if tc.TraceEnabled {
