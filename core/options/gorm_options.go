@@ -43,5 +43,5 @@ func (o *DBOptions) NewClient() (*gorm.DB, error) {
 		TablePrefix:           o.TablePrefix,
 	}
 
-	return gormx.New(opts)
+	return gormx.NewOnce(opts)
 }
