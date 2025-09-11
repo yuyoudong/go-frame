@@ -56,8 +56,8 @@ func WithContext(ctx context.Context) log {
 	return &spanLogger{ctx: ctx}
 }
 
-// InitLogger
-func initLogger(cs []zapx.Options, tc *telemetry.Config) {
+// InitLogger  .
+func InitLogger(cs []zapx.Options, tc *telemetry.Config) {
 	if logObj != nil {
 		return
 	}
