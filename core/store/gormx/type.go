@@ -14,27 +14,27 @@ import (
 )
 
 const (
-	driverMysql      string = "mysql"
-	driverPostgres   string = "postgres"
-	driverSqlserver  string = "sqlserver"
-	driverClickhouse string = "clickhouse"
-	driveDm          string = "dm8"
-	driveMariaBb     string = "mariadb"
-	driveTiBb        string = "tidb"
-	driveGoldenDB    string = "goldendb"
-	driveOracle      string = "oracle"
-	driverGaussDB    string = "gaussdb"
+	DriverMysql      string = "mysql"
+	DriverPostgres   string = "postgres"
+	DriverSqlserver  string = "sqlserver"
+	DriverClickhouse string = "clickhouse"
+	DriveDm          string = "dm8"
+	DriveMariaBb     string = "mariadb"
+	DriveTiBb        string = "tidb"
+	DriveGoldenDB    string = "goldendb"
+	DriveOracle      string = "oracle"
+	DriverGaussDB    string = "gaussdb"
 )
 
 var opens = map[string]func(string) gorm.Dialector{
-	driverMysql:     mysql.Open,
-	driveMariaBb:    mysql.Open,
-	driveTiBb:       mysql.Open,
-	driveGoldenDB:   mysql.Open,
-	driverPostgres:  postgres.Open,
-	driverSqlserver: sqlserver.Open,
+	DriverMysql:     mysql.Open,
+	DriveMariaBb:    mysql.Open,
+	DriveTiBb:       mysql.Open,
+	DriveGoldenDB:   mysql.Open,
+	DriverPostgres:  postgres.Open,
+	DriverSqlserver: sqlserver.Open,
 	//driverClickhouse: clickhouse.Open,
-	driveOracle:   oracle.Open,
-	driveDm:       dameng.Open,
-	driverGaussDB: gaussdb.Open,
+	DriveOracle:   oracle.Open,
+	DriveDm:       dameng.Open,
+	DriverGaussDB: gaussdb.Open,
 }

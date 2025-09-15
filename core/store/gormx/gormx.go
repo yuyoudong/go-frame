@@ -201,21 +201,21 @@ func gaussDBDSN(e Options) string {
 func dbHandler(e Options) string {
 	var dsn string
 	switch e.DriverName {
-	case driverMysql:
+	case DriverMysql:
 		dsn = mysqlDSN(e)
-	case driverPostgres:
+	case DriverPostgres:
 		dsn = postgresDSN(e)
-	case driverSqlserver:
+	case DriverSqlserver:
 		dsn = sqlServerDSN(e)
-	case driverClickhouse:
+	case DriverClickhouse:
 		dsn = clickHouseDSN(e)
-	case driveDm:
+	case DriveDm:
 		dsn = dmDSN(e)
-	case driveTiBb:
+	case DriveTiBb:
 		dsn = tidbDSN(e)
-	case driveOracle:
+	case DriveOracle:
 		dsn = oracleDSN(e)
-	case driverGaussDB:
+	case DriverGaussDB:
 		dsn = gaussDBDSN(e)
 	default:
 		dsn = mysqlDSN(e)
