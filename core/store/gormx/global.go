@@ -39,3 +39,7 @@ func StoreDM8Variable(db *gorm.DB, k, v string) func() {
 func Restore(f func()) {
 	f()
 }
+
+func SetDM8Compatible(db *gorm.DB) func() {
+	return StoreDM8Variable(db, GroupOptFlag, "1")
+}
