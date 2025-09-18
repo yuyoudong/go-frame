@@ -44,8 +44,6 @@ func registerOracleCallback(client *gorm.DB) {
 
 func fixMariaDBSQL(db *gorm.DB) {
 	rawSQL := db.Statement.SQL.String()
-	convertedSQL := strings.ReplaceAll(rawSQL, "`", "\"")
-	sqlBuilder := strings.Builder{}
-	sqlBuilder.WriteString(convertedSQL)
-	db.Statement.SQL = sqlBuilder
+	db.Statement.SQL.Reset()
+	db.Statement.SQL.WriteString(strings.ReplaceAll(rawSQL, "`", "\""))
 }
