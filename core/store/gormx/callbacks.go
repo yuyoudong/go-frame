@@ -8,6 +8,7 @@ import (
 var callbackMap map[string]func(*gorm.DB)
 
 func init() {
+	callbackMap = make(map[string]func(*gorm.DB))
 	callbackMap[DriveDm] = registerDMCallback
 	callbackMap[DriveOracle] = registerOracleCallback
 }
