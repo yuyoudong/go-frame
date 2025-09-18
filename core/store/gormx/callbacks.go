@@ -15,6 +15,9 @@ func init() {
 
 func registerCallback(client *gorm.DB) {
 	driverName := client.Name()
+	if driverName == "dm" {
+		driverName = "dm8"
+	}
 	register, ok := callbackMap[driverName]
 	if ok {
 		register(client)
