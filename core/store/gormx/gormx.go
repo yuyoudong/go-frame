@@ -39,6 +39,9 @@ func New(e Options) (*gorm.DB, error) {
 	if e.IsDebug {
 		gdb = gdb.Debug()
 	}
+	//设置回调
+	registerCallback(gdb)
+	//设置链接配置
 	sqlDb, sqlErr := gdb.DB()
 	if sqlErr != nil {
 		return nil, sqlErr
