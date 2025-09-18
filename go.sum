@@ -37,10 +37,10 @@ devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter v
 devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/span v0.0.0-20230810142120-0347b9c65c14 h1:lkNfmMHt8RWdYdBJeBVMzhQc+O1pvvxmOyX0uhOWqOk=
 devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/span v0.0.0-20230810142120-0347b9c65c14/go.mod h1:gZzp7tgCEZalmZvuJ1aM+P1rkDMwnguGu8XRRQRdfvw=
 dmitri.shuralyov.com/gpu/mtl v0.0.0-20190408044501-666a987793e9/go.mod h1:H6x//7gZCb22OMCxBHrMx7a5I7Hp++hsVxbQ4BYO7hU=
-gitee.com/tdxmkf123/gorm-driver-dameng v1.0.3 h1:UztemO3o7WrxVcton4FSvsb5QCXLM+GYdjPG6LnaG5M=
-gitee.com/tdxmkf123/gorm-driver-dameng v1.0.3/go.mod h1:rRN/RHNJuIv2O9vYQUOj+6uiXaO0mYot2Atpf/DGiTc=
-gitee.com/tdxmkf123/gorm-driver-oracle v1.0.1 h1:iyjBTB1U5sYM79s+dYiIe0jWOnWkLtXEx7P9jva4mPw=
-gitee.com/tdxmkf123/gorm-driver-oracle v1.0.1/go.mod h1:enhp6J0LNQgJaRG+hLCOQVom4UK+D9y3JXa9oOkf48s=
+gitee.com/tdxmkf123/gorm-driver-dameng v1.0.4 h1:/xCACSmp8U+Uahe1gf9Hd11mWLboi6xetDaA+juTk44=
+gitee.com/tdxmkf123/gorm-driver-dameng v1.0.4/go.mod h1:rRN/RHNJuIv2O9vYQUOj+6uiXaO0mYot2Atpf/DGiTc=
+gitee.com/tdxmkf123/gorm-driver-oracle v1.0.2 h1:OjMf0BCDsSUNpCLzweVTnEHiOSoUuM88WpI6Q+Db8v8=
+gitee.com/tdxmkf123/gorm-driver-oracle v1.0.2/go.mod h1:enhp6J0LNQgJaRG+hLCOQVom4UK+D9y3JXa9oOkf48s=
 github.com/Azure/azure-sdk-for-go/sdk/azcore v1.6.0/go.mod h1:bjGvMhVMb+EEm3VRNQawDMUyMMjo+S5ewNjflkep/0Q=
 github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.3.0/go.mod h1:OQeznEEkTZ9OrhHJoDD8ZDq51FHgXjqtP9z6bEwBq9U=
 github.com/Azure/azure-sdk-for-go/sdk/internal v1.3.0/go.mod h1:okt5dMMTOFjX/aovMlrjvvXoPMBVSPzk9185BT0+eZM=
