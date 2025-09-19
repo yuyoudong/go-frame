@@ -13,7 +13,7 @@ func init() {
 	callbackMap[DriveOracle] = registerOracleCallback
 }
 
-func registerCallback(client *gorm.DB) {
+func RegisterCallback(client *gorm.DB) {
 	driverName := client.Name()
 	if driverName == "dm" {
 		driverName = "dm8"
