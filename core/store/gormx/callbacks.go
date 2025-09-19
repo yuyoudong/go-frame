@@ -25,13 +25,11 @@ func registerCallback(client *gorm.DB) {
 }
 
 func registerDMCallback(client *gorm.DB) {
-	client.Callback().Query().Before("gorm:query").Register("custom:query_fix", fixMariaDBSQL)
 	client.Callback().Raw().Before("gorm:raw").Register("custom:raw_fix", fixMariaDBSQL)
 	client.Callback().Row().Before("gorm:row").Register("custom:row_fix", fixMariaDBSQL)
 }
 
 func registerOracleCallback(client *gorm.DB) {
-	client.Callback().Query().Before("gorm:query").Register("custom:query_fix", fixMariaDBSQL)
 	client.Callback().Raw().Before("gorm:raw").Register("custom:raw_fix", fixMariaDBSQL)
 	client.Callback().Row().Before("gorm:row").Register("custom:row_fix", fixMariaDBSQL)
 }
@@ -43,4 +41,24 @@ func fixMariaDBSQL(db *gorm.DB) {
 	}
 	db.Statement.SQL.Reset()
 	db.Statement.SQL.WriteString(strings.ReplaceAll(rawSQL, "`", "\""))
+}
+
+func replaceInvalid(s string) string {
+	return strings.ReplaceAll(s, "`", "\"")
+}
+
+func RawCount(db *gorm.DB) (total int64, err error) {
+	rawSQL := db.ToSQL(func(tx *gorm.DB) *gorm.DB {
+		return tx.Count(&total)
+	})
+	err = db.Raw(rawSQL).Scan(&total).Error
+	return total, err
+}
+
+func RawScan[T any](db *gorm.DB) (ts []T, err error) {
+	rawSQL := db.ToSQL(func(tx *gorm.DB) *gorm.DB {
+		return tx.Find(&ts)
+	})
+	err = db.Raw(rawSQL).Scan(&ts).Error
+	return ts, err
 }
