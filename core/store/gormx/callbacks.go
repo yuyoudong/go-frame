@@ -43,7 +43,7 @@ func fixMariaDBSQL(db *gorm.DB) {
 	db.Statement.SQL.WriteString(strings.ReplaceAll(rawSQL, "`", "\""))
 }
 
-func replaceInvalid(s string) string {
+func ReplaceInvalid(s string) string {
 	return strings.ReplaceAll(s, "`", "\"")
 }
 
