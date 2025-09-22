@@ -25,11 +25,13 @@ func RegisterCallback(client *gorm.DB) {
 }
 
 func registerDMCallback(client *gorm.DB) {
+	client.Callback().Query().Before("gorm:query").Register("custom:query_fix", fixMariaDBSQL)
 	client.Callback().Raw().Before("gorm:raw").Register("custom:raw_fix", fixMariaDBSQL)
 	client.Callback().Row().Before("gorm:row").Register("custom:row_fix", fixMariaDBSQL)
 }
 
 func registerOracleCallback(client *gorm.DB) {
+	client.Callback().Query().Before("gorm:query").Register("custom:query_fix", fixMariaDBSQL)
 	client.Callback().Raw().Before("gorm:raw").Register("custom:raw_fix", fixMariaDBSQL)
 	client.Callback().Row().Before("gorm:row").Register("custom:row_fix", fixMariaDBSQL)
 }
