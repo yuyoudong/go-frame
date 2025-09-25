@@ -64,3 +64,11 @@ func RawScan[T any](db *gorm.DB) (ts []T, err error) {
 	err = db.Raw(rawSQL).Scan(&ts).Error
 	return ts, err
 }
+
+func RawFirst[T any](db *gorm.DB) (data T, err error) {
+	rawSQL := db.ToSQL(func(tx *gorm.DB) *gorm.DB {
+		return tx.First(&data)
+	})
+	err = db.Raw(rawSQL).Scan(&data).Error
+	return data, err
+}

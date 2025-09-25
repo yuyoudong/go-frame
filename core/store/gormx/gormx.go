@@ -15,6 +15,14 @@ import (
 	"gorm.io/gorm/schema"
 )
 
+const (
+	ENV_RDSUSER   = "DB_USERNAME"
+	ENV_RDSPASS   = "DB_PASSWORD"
+	ENV_RDSHOST   = "DB_HOST"
+	ENV_RDSPORT   = "DB_PORT"
+	ENV_RDSDBNAME = "DB_NAME"
+)
+
 // New create a new gorm db instance with the given options.
 func New(e Options) (*gorm.DB, error) {
 	dbType := os.Getenv("DB_TYPE")
@@ -61,14 +69,14 @@ func postgresDSN(e Options) string {
 		config = e.Config
 	}
 	dSn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s %s", e.Host, e.Username, e.Password, e.DBName, e.Port, config)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s %s",
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSDBNAME"),
-			os.Getenv("RDSHOST"),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSDBNAME),
+			os.Getenv(ENV_RDSHOST),
 			config)
 	}
 	return dSn
@@ -80,14 +88,14 @@ func mysqlDSN(e Options) string {
 		config = e.Config
 	}
 	dSn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?%s", e.Username, e.Password, e.Host, e.Port, e.DBName, config)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?%s",
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"),
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME),
 			config)
 	}
 	return dSn
@@ -95,14 +103,14 @@ func mysqlDSN(e Options) string {
 
 func sqlServerDSN(e Options) string {
 	dSn := fmt.Sprintf("sqlserver://%s:%s@%s:%s?orm=%s", e.Username, e.Password, e.Host, e.Port, e.DBName)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("sqlserver://%s:%s@%s:%s?orm=%s",
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"))
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME))
 	}
 	return dSn
 }
@@ -113,14 +121,14 @@ func clickHouseDSN(e Options) string {
 		config = e.Config
 	}
 	dSn := fmt.Sprintf("tcp://%s:%s?orm=%s&username=%s&password=%s&%s", e.Host, e.Port, e.DBName, e.Username, e.Password, config)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("tcp://%s:%s?orm=%s&username=%s&password=%s&%s",
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"),
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME),
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
 			config)
 	}
 	return dSn
@@ -133,14 +141,14 @@ func dmDSN(e Options) string {
 	}
 	// dm://sysdba:dameng123!@193.100.100.221:5236?autoCommit=true
 	dSn := fmt.Sprintf("dm://%s:%s@%s:%s?schema=%s&%s", e.Username, e.Password, e.Host, e.Port, e.DBName, config)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("dm://%s:%s@%s:%s?schema=%s&%s",
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"),
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME),
 			config)
 	}
 	return dSn
@@ -149,14 +157,14 @@ func dmDSN(e Options) string {
 func oracleDSN(e Options) string {
 	// ZTK/sirc1234@193.100.100.43:1521/ORCL
 	dSn := fmt.Sprintf("%s/%s@%s:%s/%s", e.Username, e.Password, e.Host, e.Port, e.DBName)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("%s/%s@%s:%s/%s",
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"))
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME))
 	}
 	return dSn
 }
@@ -167,14 +175,14 @@ func tidbDSN(e Options) string {
 		config = e.Config
 	}
 	dSn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?%s", e.Username, e.Password, e.Host, e.Port, e.DBName, config)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dSn = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?%s",
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"),
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME),
 			config)
 	}
 	return dSn
@@ -187,14 +195,14 @@ func gaussDBDSN(e Options) string {
 	}
 	dsnStr := "host=%s user=%s password=%s dbname=%s port=%s %s"
 	dsn := fmt.Sprintf(dsnStr, e.Host, e.Username, e.Password, e.DBName, e.Port, config)
-	user, _ := os.LookupEnv("RDSUSER")
+	user, _ := os.LookupEnv(ENV_RDSUSER)
 	if utils.IsNotBlank(user) {
 		dsn = fmt.Sprintf(dsnStr,
-			os.Getenv("RDSUSER"),
-			os.Getenv("RDSPASS"),
-			os.Getenv("RDSHOST"),
-			os.Getenv("RDSPORT"),
-			os.Getenv("RDSDBNAME"),
+			os.Getenv(ENV_RDSUSER),
+			os.Getenv(ENV_RDSPASS),
+			os.Getenv(ENV_RDSHOST),
+			os.Getenv(ENV_RDSPORT),
+			os.Getenv(ENV_RDSDBNAME),
 			config,
 		)
 	}
