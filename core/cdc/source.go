@@ -50,6 +50,7 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 	source := &Source{
 		cronWg:     sync.WaitGroup{},
 		cron:       cron.New(),
+		dbType:     config.Sources.Options.DBType,
 		dbDatabase: config.Sources.Options.Database,
 		dbSchema:   "",
 	}
