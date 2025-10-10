@@ -42,11 +42,13 @@ func fixMariaDBSQL(db *gorm.DB) {
 		return
 	}
 	db.Statement.SQL.Reset()
-	db.Statement.SQL.WriteString(strings.ReplaceAll(rawSQL, "`", "\""))
+	db.Statement.SQL.WriteString(ReplaceInvalid(rawSQL))
 }
 
 func ReplaceInvalid(s string) string {
-	return strings.ReplaceAll(s, "`", "\"")
+	s = strings.ReplaceAll(s, "`", "\"")
+	s = strings.ReplaceAll(s, "STR_TO_DATE", "TO_DATE")
+	return s
 }
 
 func RawCount(db *gorm.DB) (total int64, err error) {
