@@ -35,6 +35,27 @@ const (
 	FUNC_PATH      = "func.path"
 )
 
+func OpenSpan(ctx *context.Context) trace.Span {
+	pc, file, linkNo, ok := runtime.Caller(1)
+	if !ok {
+		log.Error("start span error")
+	}
+	funcPaths := strings.Split(runtime.FuncForPC(pc).Name(), "/")
+	spanName := funcPaths[len(funcPaths)-1]
+	newCtx, span := ar_trace.Tracer.Start(*ctx, spanName)
+	span.SetAttributes(attribute.String("func path", fmt.Sprintf("%s:%v", file, linkNo)))
+	ctx = &newCtx
+	return span
+}
+
+func CloseSpan(span trace.Span, errs ...error) {
+	var err error = nil
+	if len(errs) > 0 {
+		err = errs[0]
+	}
+	CloseSpan(span, err)
+}
+
 // StartInternalSpan 内部方法调用
 func StartInternalSpan(ctx context.Context) (context.Context, trace.Span) {
 	//if c, ok := ctx.(*gin.Context); ok {
