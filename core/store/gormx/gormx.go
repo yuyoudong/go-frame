@@ -44,15 +44,15 @@ func New(e Options) (*gorm.DB, error) {
 		},
 		Logger: e.Logger,
 	})
+	if e.IsDebug {
+		gdb = gdb.Debug()
+	}
 	//设置回调
 	RegisterCallback(gdb)
 	//设置链接配置
 	sqlDb, sqlErr := gdb.DB()
 	if sqlErr != nil {
 		return nil, sqlErr
-	}
-	if e.IsDebug {
-		gdb = gdb.Debug()
 	}
 	sqlDb.SetMaxIdleConns(e.MaxIdleConnections)                                    //设置最大的空闲连接数
 	sqlDb.SetMaxOpenConns(e.MaxOpenConnections)                                    //设置最大连接数
