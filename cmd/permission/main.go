@@ -42,10 +42,10 @@ func (c *CmdArg) NewProjectParser() *ProjectParser {
 
 func init() {
 	flag.StringVar(&args.Path, "path", ".", "需要解析的项目或文件路径,必填， 例如: -path ./data-view")
-	flag.StringVar(&args.ServiceName, "service_name", "", "服务名称，必填， 例如: data-view")
-	flag.StringVar(&args.BaseRoute, "base_route", "", "基本路由地址，为空可不填， 例如：/api/data-view/v1")
+	flag.StringVar(&args.ServiceName, "service-name", "", "服务名称，必填， 例如: data-view")
+	flag.StringVar(&args.BaseRoute, "base-route", "", "基本路由地址，为空可不填， 例如：/api/data-view/v1")
 	flag.StringVar(&args.Dest, "dest", "permission_resource.go", "权限资源关系代码路径,必填， 例如: -dest permission_resource.go")
-	flag.StringVar(&args.DestPackage, "dest_package", "example", "权限资源关系代码的包名称， 例如: -dest example")
+	flag.StringVar(&args.DestPackage, "dest-package", "example", "权限资源关系代码的包名称， 例如: -dest example")
 }
 
 func main() {

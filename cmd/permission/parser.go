@@ -53,17 +53,17 @@ func (p *PermissionAnnotation) permissionTags() (results [][]string) {
 }
 
 type PermissionResource struct {
-	ServiceName    string `json:"service_name"`
-	Path           string `json:"path"`
-	Method         string `json:"method"`
-	Action         string `json:"action"`
-	PermissionName string `json:"permission_name"`
-	Scope          string `json:"scope"`
+	ServiceName string `json:"service_name"`
+	Path        string `json:"path"`
+	Method      string `json:"method"`
+	Action      string `json:"action"`
+	Resource    string `json:"resource"`
 }
 
 type PermissionResourceSlice struct {
 	Annos       []*PermissionResource
 	PackageName string
+	ServiceName string `json:"service_name"`
 }
 
 func NewProjectParser(path, serviceName, baseRoute, dest, destPackage string) *ProjectParser {
@@ -107,6 +107,7 @@ func (p *ProjectParser) ReadAllReadAnnotation() (*PermissionResourceSlice, error
 	}
 	return &PermissionResourceSlice{
 		PackageName: p.DestPackage,
+		ServiceName: p.ServiceName,
 		Annos:       annos,
 	}, nil
 }
@@ -142,12 +143,11 @@ func (p *PermissionAnnotation) parseCmt(serviceName, baseRoute string) (results 
 	for i := range ptss {
 		pts := ptss[i]
 		results = append(results, &PermissionResource{
-			ServiceName:    serviceName,
-			Path:           baseRoute + replaceMatcher(strings.TrimSpace(rts[0])),
-			Method:         strings.ToUpper(strings.Trim(rts[1], "[]")),
-			PermissionName: pts[0],
-			Action:         pts[1],
-			Scope:          pts[2],
+			ServiceName: serviceName,
+			Path:        baseRoute + replaceMatcher(strings.TrimSpace(rts[0])),
+			Method:      strings.ToUpper(strings.Trim(rts[1], "[]")),
+			Resource:    pts[0],
+			Action:      pts[1],
 		})
 	}
 	return results
