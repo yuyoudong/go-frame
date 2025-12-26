@@ -56,8 +56,8 @@ func WithContext(ctx context.Context) log {
 	return &spanLogger{ctx: ctx}
 }
 
-// InitLogger
-func InitLogger(cs zapx.LogConfigs, tc *telemetry.Config) {
+// InitLogger  .
+func InitLogger(cs []zapx.Options, tc *telemetry.Config) {
 	if logObj != nil {
 		return
 	}
@@ -71,7 +71,9 @@ func InitLogger(cs zapx.LogConfigs, tc *telemetry.Config) {
 	logObj.zapxOnce.Do(func() {
 		skip := 1
 		// 增加callerskip，因为telemetry/log对zapx进行了一次封装
-		zapx.CustomLoads(skip, cs)
+		zapx.CustomLoads(skip, zapx.LogConfigs{
+			Logs: cs,
+		})
 		//zapx = zapx.GetLogger(cs.Logs[0].Name)
 	})
 

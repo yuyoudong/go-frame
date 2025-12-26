@@ -2,6 +2,7 @@ package cdc
 
 import (
 	"database/sql"
+	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/store/gormx"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/transport/mq/kafkax"
 	"encoding/json"
 	"fmt"
@@ -23,29 +24,37 @@ import (
 // 第一个占位符是库名，第二个占位符是表名
 const topicTemplate = `af.cdc.%s.%s`
 
-const cdcTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` VARCHAR(255) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4  COLLATE=utf8mb4_unicode_ci;"
+const (
+	mysqlTaskTableSql = "CREATE TABLE IF NOT EXISTS `cdc_task`\n(\n `database` VARCHAR(255) NOT NULL COMMENT '同步库名',\n `table` VARCHAR(255) NOT NULL COMMENT '同步表名',\n `columns` VARCHAR(255) NOT NULL COMMENT '同步的列，多个列写在一起，用 , 隔开',\n `topic` VARCHAR(255) NOT NULL COMMENT '数据变动投递消息的topic',\n `group_id` VARCHAR(255) NOT NULL COMMENT '当前记录对应的group id',\n `id` VARCHAR(255) NOT NULL COMMENT '当前同步记录id',\n `updated_at` DATETIME(3) NOT NULL COMMENT '当前同步记录时间'\n) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4  COLLATE=utf8mb4_unicode_ci;"
+	dm8TaskTableSql   = `CREATE TABLE IF NOT EXISTS cdc_task ( "database" VARCHAR(255) NOT NULL,  "table" VARCHAR(255) NOT NULL, "columns" VARCHAR(255) NOT NULL, "topic" VARCHAR(255) NOT NULL , "group_id" VARCHAR(255) NOT NULL, "id" VARCHAR(255) NOT NULL, "updated_at" DATETIME(3) NOT NULL) ;`
+)
 
 var sourceOnce sync.Once
 
 type Source struct {
 	cronWg sync.WaitGroup
 
-	producer kafkax.Producer
-	db       *sql.DB
-	cron     *cron.Cron
-	rs       *redsync.Redsync
+	producer   kafkax.Producer
+	db         *sql.DB
+	dbType     string
+	dbDatabase string
+	dbSchema   string
+
+	cron *cron.Cron
+	rs   *redsync.Redsync
 
 	cronMap map[string]*CronConf
-
-	commonDatabase string
-	commonSchema   string
 }
 
 func InitSource(config *SourceConf) (s *Source, err error) {
 	source := &Source{
-		cronWg: sync.WaitGroup{},
-		cron:   cron.New(),
+		cronWg:     sync.WaitGroup{},
+		cron:       cron.New(),
+		dbType:     config.Sources.Options.DBType,
+		dbDatabase: config.Sources.Options.Database,
+		dbSchema:   "",
 	}
+	//初始化MQ
 	publisher, err := kafkax.NewSyncProducer(
 		&kafkax.ProducerConfig{
 			Addr:      config.Broker,
@@ -59,33 +68,28 @@ func InitSource(config *SourceConf) (s *Source, err error) {
 		return
 	}
 	source.producer = publisher
-
-	err = source.initCronMap(config)
-	if err != nil {
+	//初始化定时任务
+	if err = source.initCronMap(config); err != nil {
 		return
 	}
-
-	source.commonDatabase = config.Sources.DB
-	source.commonSchema = config.Sources.Schema
-
+	//初始化redis
 	client := goredislib.NewClient(&goredislib.Options{
 		Addr:     config.RedisConfig.Host,
 		Password: config.RedisConfig.Pass,
 	})
 	pool := goredis.NewPool(client) // or, pool := redigo.NewPool(...)
-
-	// Create an instance of redisync to be used to obtain a mutual exclusion
-	// lock.
 	source.rs = redsync.New(pool)
-
-	dsn := "%s:%s@tcp(%s)/%s?charset=utf8mb4&parseTime=true&loc=Local"
-	db, err := sql.Open("mysql", fmt.Sprintf(dsn, config.Sources.Username, config.Sources.Password, config.Sources.Host, config.Sources.DB))
+	//初始化数据库
+	gormDB, err := config.Sources.Options.NewClient()
 	if err != nil {
 		log.Printf("failed to open db, err info: %v", err.Error())
-		return
+		return source, err
 	}
-	source.db = db
-
+	source.db, err = gormDB.DB()
+	if err != nil {
+		log.Printf("failed to start db, err info: %v", err.Error())
+		return source, err
+	}
 	return source, nil
 }
 
@@ -95,7 +99,7 @@ func (s *Source) initCronMap(config *SourceConf) error {
 		if len(conf.Table) == 0 || len(conf.Column) == 0 {
 			return errors.New("init cron map failed, empty table name or column.")
 		}
-		key := fmt.Sprintf(topicTemplate, config.Sources.DB, conf.Table)
+		key := fmt.Sprintf(topicTemplate, config.Sources.Options.Database, conf.Table)
 		if _, ok := cronMap[key]; ok {
 			return errors.New("init cron map failed, duplicated table name.")
 		}
@@ -120,8 +124,6 @@ func (s *Source) Start() {
 
 		log.Printf("listen topic [%s] started...\n", topic)
 		t := topic
-		database := s.commonDatabase
-		schema := s.commonSchema
 		table := s.cronMap[topic].Table
 		column := s.cronMap[topic].Column
 		idColumnName := s.cronMap[topic].IDColumnName
@@ -133,7 +135,7 @@ func (s *Source) Start() {
 				// 监听 group id 数量
 				newGroupIds := s.listenTopicGroupIds(t)
 				if len(newGroupIds) > 0 {
-					s.doFullSync(database, schema, table, column, idColumnName, timestampColumnName, t, newGroupIds)
+					s.doFullSync(table, column, idColumnName, timestampColumnName, t, newGroupIds)
 				}
 			}
 		}()
@@ -144,7 +146,7 @@ func (s *Source) Start() {
 }
 
 // doFullSync 发起全量同步
-func (s *Source) doFullSync(database, schema, table, column, idColumnName, timestampColumnName, topic string, newGroupIds []string) {
+func (s *Source) doFullSync(table, column, idColumnName, timestampColumnName, topic string, newGroupIds []string) {
 	// 将新增的topic写入cdc_task，发起全量同步
 	mutex := s.rs.NewMutex(topic)
 	var lockErr error
@@ -242,7 +244,7 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 	tasks := make([]*Task, 0, len(newGroupIds))
 	for _, groupId := range newGroupIds {
 		task := &Task{
-			Database:  database,
+			Database:  s.dbDatabase,
 			Table:     table,
 			Columns:   newColumn,
 			Topic:     topic,
@@ -268,8 +270,8 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 		syncMessages[i] = &SyncMessage{
 			GroupIds:  newGroupIds,
 			Data:      data,
-			DB:        database,
-			Schema:    schema,
+			DB:        s.dbDatabase,
+			Schema:    s.dbSchema,
 			Table:     table,
 			Operation: "c",
 			TimeStamp: time.Now().UnixMilli(),
@@ -285,9 +287,13 @@ func (s *Source) doFullSync(database, schema, table, column, idColumnName, times
 }
 
 // createCdcTaskTable 创建 cdc_task 表
-func (s *Source) createCdcTaskTable() error {
-	_, err := s.db.Exec(cdcTaskTableSql)
-	return err
+func (s *Source) createCdcTaskTable() (err error) {
+	if strings.Contains(gormx.DriveDm, s.dbType) {
+		_, err = s.db.Exec(dm8TaskTableSql)
+	} else {
+		_, err = s.db.Exec(mysqlTaskTableSql)
+	}
+	return
 }
 
 // createTask 定时任务表创建记录
@@ -441,8 +447,8 @@ func (s *Source) dispatchCron() {
 					syncMessages[i] = &SyncMessage{
 						GroupIds:  groupIds,
 						Data:      data,
-						DB:        s.commonDatabase,
-						Schema:    s.commonSchema,
+						DB:        s.dbDatabase,
+						Schema:    s.dbSchema,
 						Table:     c.Table,
 						Operation: "u", // TODO 判断操作类型c u d
 						TimeStamp: time.Now().UnixMilli(),
@@ -560,7 +566,7 @@ func (s *Source) querySourceTable(table, column, idColumnName, timestampColumnNa
 // queryTask 查询任务表
 func (s *Source) queryTask(topic string) (tasks []*Task, err error) {
 	tasks = make([]*Task, 0)
-	rows, err := s.db.Query("SELECT * FROM cdc_task WHERE `topic` = ? ORDER BY `id` desc, `updated_at` desc limit 1;", topic)
+	rows, err := s.db.Query("SELECT * FROM cdc_task WHERE topic = ? ORDER BY id desc, updated_at desc limit 1;", topic)
 	if err != nil {
 		log.Printf("failed to query cron cdc_task, topic: %s, err info: %s", topic, err.Error())
 		return

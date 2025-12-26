@@ -5,8 +5,8 @@ import (
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/config/sources"
 	"devops.aishu.cn/AISHUDevOps/AnyFabric/_git/go-frame/core/logx/zapx"
 	"encoding/gob"
-	"encoding/json"
 	"fmt"
+	json "github.com/json-iterator/go"
 	"strings"
 	"sync"
 

@@ -100,7 +100,11 @@ func (c *config) Load() error {
 			return err
 		}
 		for _, v := range kvs {
-			zapx.Debugf("config loaded: %s format: %s", v.Key, v.Format)
+			if len(v.Value) <= 1024 {
+				zapx.Debugf("config loaded: %s format: %v, values: %s", v.Key, v.Format, v.Value)
+			} else {
+				zapx.Debugf("config loaded: %s format: %v, values: too long", v.Key, v.Format)
+			}
 		}
 		if err = c.reader.Merge(kvs...); err != nil {
 			zapx.Errorf("failed to merge config source: %v", err)

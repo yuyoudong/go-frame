@@ -5,33 +5,33 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-
-var permissionResources []*PermissionResource
-
-type PermissionResource struct {
-	ServiceName    string `json:"service_name"`
-	Path           string `json:"path"`
-	Method         string `json:"method"`
-	Action         string `json:"action"`
-	PermissionName string `json:"permission_name"`
-	Scope          string `json:"scope"`
+type MenuResource struct {
+	ServiceName string `json:"service_name"`
+	Path        string `json:"path"`
+	Method      string `json:"method"`
+	Action      string `json:"action"`
+	Resource    string `json:"resource"`
 }
 
-func ServiceAC(rs []*PermissionResource) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		ginx.ResOKJson(c, rs)
-	}
+func ServiceACRegister(engine *gin.Engine, rs []*MenuResource)  {
+    serviceName := "{{- .ServiceName}}"
+   	address := fmt.Sprintf("/api/internal/%s/v1/ac", serviceName)
+   	engine.GET(address, func(c *gin.Context) {
+   		ginx.ResOKJson(c, rs)
+   	})
 }
+
+var menuResources []*MenuResource
 
 func init(){
+
     {{ range .Annos }}
-    permissionResources = append(permissionResources, &PermissionResource{
+    menuResources = append(menuResources, &MenuResource{
     	ServiceName:    "{{- .ServiceName}}",
     	Path:           "{{- .Path}}",
     	Method:         "{{- .Method}}",
-    	PermissionName: "{{- .PermissionName}}",
+    	Resource:       "{{- .Resource}}",
     	Action:         "{{- .Action}}",
-    	Scope:          "{{- .Scope}}",
     })
     {{ end}}
 }
