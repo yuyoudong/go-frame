@@ -35,7 +35,7 @@ func New(e Options) (*gorm.DB, error) {
 		return nil, errors.New("orm dialect is not supported")
 	}
 	dsn := dbHandler(e)
-	gdb, _ := gorm.Open(driver(dsn), &gorm.Config{
+	gdb, err := gorm.Open(driver(dsn), &gorm.Config{
 		PrepareStmt: true,
 		QueryFields: true,
 		NamingStrategy: schema.NamingStrategy{
@@ -44,6 +44,9 @@ func New(e Options) (*gorm.DB, error) {
 		},
 		Logger: e.Logger,
 	})
+	if err != nil {
+		return nil, err
+	}
 	if e.IsDebug {
 		gdb = gdb.Debug()
 	}
